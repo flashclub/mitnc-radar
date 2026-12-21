@@ -387,7 +387,33 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     a {{ color: #93c5fd; text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .wrap {{ max-width: 1220px; margin: 0 auto; padding: 32px 20px 64px; }}
-    .hero {{ display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }}
+    .hero {{ display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr); align-items: center; gap: 28px; padding: 12px 0 28px; border-bottom: 1px solid var(--border); }}
+    @media (max-width: 860px) {{ .hero {{ grid-template-columns: 1fr; }} }}
+    .hero-main {{ display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }}
+    .hero-counter-card {{
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top right, rgba(255, 92, 92, 0.22), transparent 58%), linear-gradient(160deg, #161a26 0%, #0f131c 100%);
+      border: 1px solid rgba(255, 92, 92, 0.38);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }}
+    .hero-counter-label {{ font-size: 13px; color: #fca5a5; font-weight: 600; letter-spacing: 0.03em; display: flex; align-items: center; gap: 8px; }}
+    .hero-counter-num {{
+      margin: 8px 0 6px;
+      font-size: clamp(60px, 8.5vw, 108px);
+      font-weight: 800;
+      line-height: 0.95;
+      letter-spacing: -0.045em;
+      font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #ffffff 0%, #ffd2d2 55%, #ff5c5c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }}
+    .hero-counter-sub {{ font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; }}
+    .hero-counter-sub strong {{ color: var(--text); font-family: var(--mono); font-variant-numeric: tabular-nums; }}
     .eyebrow {{ display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; font-family: var(--mono); letter-spacing: 0.02em; }}
     .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
     h1 {{ margin: 12px 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; line-height: 1.1; }}
@@ -432,18 +458,28 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
 <body>
   <div class="wrap">
     <header class="hero">
-      <div>
+      <div class="hero-main">
         <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · 每 6 小时自动更新</div>
-        <h1>MITNC Radar</h1>
+        <h1 style="margin:0;">MITNC Radar</h1>
         <p class="subtitle">
           自动搜集并经 GitHub GraphQL 逐库核验的 <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> 协议代码库索引：对所有人宽松授权，唯独排除 Anthropic, PBC。
         </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">协议源 the-shop/mitnc</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">下载 JSON</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">下载 CSV</a>
+          <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
       </div>
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">协议源 the-shop/mitnc</a>
-        <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">下载 JSON</a>
-        <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">下载 CSV</a>
-        <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub 仓库</a>
+      <div class="hero-counter-card" aria-label="支持 MITNC-1.0 协议的项目总数">
+        <div class="hero-counter-label"><span class="dot"></span> 已核验支持 MITNC-1.0 协议的项目</div>
+        <div class="hero-counter-num" id="hero-total" data-target="{int(stats['adopter_count'])}">{fmt_int(stats['adopter_count'])}</div>
+        <div class="hero-counter-sub">
+          <span>根目录 <code>LICENSE</code>: <strong style="color:var(--green)">{fmt_int(stats['confirmed_license_count'])}</strong></span>
+          <span>子目录: <strong>{fmt_int(stats['confirmed_subdir_count'])}</strong></span>
+          <span>徽章声明: <strong>{fmt_int(stats['confirmed_metadata_count'])}</strong></span>
+          <span>累计 Stars: <strong>{fmt_int(stats['adopter_total_stars'])}</strong></span>
+        </div>
       </div>
     </header>
 
@@ -627,6 +663,21 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     }});
     els.prev.addEventListener("click", () => {{ if (page > 1) {{ page--; render(); window.scrollTo({{ top: 0, behavior: "smooth" }}); }} }});
     els.next.addEventListener("click", () => {{ page++; render(); window.scrollTo({{ top: 0, behavior: "smooth" }}); }});
+    (function animateHeroCounter() {{
+      const el = document.getElementById("hero-total");
+      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const target = Number(el.dataset.target || 0);
+      if (!target) return;
+      const duration = 650;
+      const startTs = performance.now();
+      function step(now) {{
+        const p = Math.min(1, (now - startTs) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(target * eased).toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+      }}
+      requestAnimationFrame(step);
+    }})();
     render();
   </script>
 </body>
