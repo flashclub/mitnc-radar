@@ -182,6 +182,7 @@ class GitHubClient:
         self.last_code_search_ts = 0.0
         self.last_repo_search_ts = 0.0
         self.requests_made = 0
+        self.fast_fail_code_search_retry_sec: float | None = None
 
     def _headers(self, accept: str = "application/vnd.github+json") -> dict[str, str]:
         headers = {
@@ -193,28 +194,42 @@ class GitHubClient:
             headers["Authorization"] = f"Bearer {self.token}"
         return headers
 
-    def _sleep_for_rate_limit(self, headers: Any, is_code_search: bool = False) -> None:
+    def _sleep_for_rate_limit(
+        self,
+        headers: Any,
+        is_code_search: bool = False,
+        abort_if_retry_gt: float | None = None,
+    ) -> bool:
         retry_after = headers.get("Retry-After")
         if retry_after:
             try:
-                wait = max(float(retry_after), 2.0)
+                raw_wait = float(retry_after)
+                if abort_if_retry_gt is not None and raw_wait > abort_if_retry_gt:
+                    log(f"Rate limit Retry-After={retry_after}s exceeds abort threshold {abort_if_retry_gt:.0f}s; skipping.")
+                    return False
+                wait = max(raw_wait, 2.0)
                 wait = min(wait, 90.0)
                 log(f"Rate limit Retry-After={retry_after}s; sleeping {wait:.1f}s")
                 time.sleep(wait)
-                return
+                return True
             except ValueError:
                 pass
         reset = headers.get("X-RateLimit-Reset")
         if reset:
             try:
-                wait = max(int(reset) - int(time.time()) + 2, 3)
+                raw_wait = int(reset) - int(time.time()) + 2
+                if abort_if_retry_gt is not None and raw_wait > abort_if_retry_gt:
+                    log(f"Rate limit reset in {raw_wait}s exceeds abort threshold {abort_if_retry_gt:.0f}s; skipping.")
+                    return False
+                wait = max(raw_wait, 3)
                 wait = min(wait, 90)
                 log(f"Rate limit reset in {wait}s; sleeping")
                 time.sleep(wait)
-                return
+                return True
             except ValueError:
                 pass
         time.sleep(12 if is_code_search else 5)
+        return True
 
     def rest_get(
         self,
@@ -274,7 +289,12 @@ class GitHubClient:
                     if attempt == retries:
                         log(f"Exhausted retries after HTTP {exc.code} for {url}: {body[:200]}")
                         return None
-                    self._sleep_for_rate_limit(exc.headers, is_code_search=is_code_search)
+                    abort_gt = self.fast_fail_code_search_retry_sec if is_code_search else None
+                    slept = self._sleep_for_rate_limit(exc.headers, is_code_search=is_code_search, abort_if_retry_gt=abort_gt)
+                    if not slept and is_code_search:
+                        log("Code search secondary rate limit too long; disabling code search for this run.")
+                        self.code_search_available = False
+                        return None
                     continue
                 if exc.code >= 500:
                     if attempt == retries:
@@ -615,12 +635,119 @@ def build_graphql_batch_query(batch: list[str]) -> str:
     return "query {\n" + "\n".join(fragments) + "\n}"
 
 
+def build_graphql_metadata_query(batch: list[str]) -> str:
+    """Lightweight GraphQL query without file blobs for incremental refresh."""
+    fragments: list[str] = []
+    for idx, full_name in enumerate(batch):
+        owner, name = full_name.split("/", 1)
+        owner_esc = json.dumps(owner)
+        name_esc = json.dumps(name)
+        fragments.append(
+            f"""r{idx}: repository(owner: {owner_esc}, name: {name_esc}) {{
+  nameWithOwner
+  url
+  description
+  stargazerCount
+  forkCount
+  watchers {{ totalCount }}
+  issues(states: OPEN) {{ totalCount }}
+  primaryLanguage {{ name color }}
+  repositoryTopics(first: 10) {{ nodes {{ topic {{ name }} }} }}
+  createdAt
+  updatedAt
+  pushedAt
+  isArchived
+  isFork
+  isPrivate
+  parent {{ nameWithOwner }}
+  licenseInfo {{ spdxId name }}
+  defaultBranchRef {{ name }}
+}}"""
+        )
+    return "query {\n" + "\n".join(fragments) + "\n}"
+
+
+def _build_record_from_node(
+    node: dict[str, Any],
+    cand: dict[str, Any],
+    prev: dict[str, Any] | None,
+    *,
+    verification_status: str,
+    evidence_path: str | None,
+    variant: str | None,
+    cites_spdx: bool,
+    copyright_holder: str | None,
+    now: str,
+) -> dict[str, Any]:
+    full_name = node["nameWithOwner"]
+    default_branch = (node.get("defaultBranchRef") or {}).get("name") or "main"
+    parent_name = (node.get("parent") or {}).get("nameWithOwner")
+    is_spec_fork = bool(node.get("isFork") and parent_name and parent_name.lower() == SPEC_REPO.lower())
+    category = classify_category(full_name, node.get("description"), is_spec_fork)
+
+    topics = [
+        n["topic"]["name"]
+        for n in ((node.get("repositoryTopics") or {}).get("nodes") or [])
+        if n and n.get("topic") and n["topic"].get("name")
+    ]
+    lang_obj = node.get("primaryLanguage") or {}
+    lic_info = node.get("licenseInfo") or {}
+    desc = re.sub(r"\s+", " ", (node.get("description") or "").strip())
+    evidence_url = (
+        f"https://github.com/{full_name}/blob/{default_branch}/{evidence_path}"
+        if evidence_path
+        else node["url"]
+    )
+    return {
+        "full_name": full_name,
+        "url": node["url"],
+        "description": desc,
+        "stars": int(node.get("stargazerCount") or 0),
+        "forks": int(node.get("forkCount") or 0),
+        "watchers": int((node.get("watchers") or {}).get("totalCount") or 0),
+        "open_issues": int((node.get("issues") or {}).get("totalCount") or 0),
+        "language": lang_obj.get("name") or "Unknown",
+        "language_color": lang_obj.get("color") or "#6e7681",
+        "topics": topics,
+        "created_at": node.get("createdAt"),
+        "updated_at": node.get("updatedAt"),
+        "pushed_at": node.get("pushedAt"),
+        "is_archived": bool(node.get("isArchived")),
+        "is_fork": bool(node.get("isFork")),
+        "parent": parent_name,
+        "github_spdx": lic_info.get("spdxId") or "NONE",
+        "default_branch": default_branch,
+        "verification": verification_status,
+        "category": category,
+        "license_variant": variant,
+        "cites_spdx_ref": cites_spdx,
+        "copyright_holder": copyright_holder,
+        "evidence_path": evidence_path,
+        "evidence_url": evidence_url,
+        "sources": sorted(set(cand.get("sources") or [])),
+        "first_seen_at": prev["first_seen_at"] if prev and prev.get("first_seen_at") else now,
+        "last_verified_at": now,
+    }
+
+
+def _not_found_aliases(errors: list[dict[str, Any]] | None) -> set[str]:
+    missing: set[str] = set()
+    for err in errors or []:
+        if err.get("type") == "NOT_FOUND":
+            path_vals = err.get("path") or []
+            if path_vals and isinstance(path_vals[0], str):
+                missing.add(path_vals[0])
+    return missing
+
+
 def verify_candidates_graphql(
     client: GitHubClient,
     candidates: dict[str, dict[str, Any]],
     existing_by_key: dict[str, dict[str, Any]],
     batch_size: int = 35,
     max_verify: int | None = None,
+    incremental: bool = False,
+    metadata_batch_size: int = 50,
 ) -> list[dict[str, Any]]:
     names = [entry["full_name"] for entry in candidates.values()]
     # Prioritize spec, ecosystem, previously known repos, and code_search hits
@@ -643,12 +770,101 @@ def verify_candidates_graphql(
     if max_verify is not None:
         names = names[:max_verify]
 
-    log(f"Verifying {len(names)} candidate repositories via GraphQL (batch_size={batch_size})...")
     now = utc_now_iso()
     verified: list[dict[str, Any]] = []
+    full_verify_names: list[str] = []
 
-    for start in range(0, len(names), batch_size):
-        batch = names[start : start + batch_size]
+    if incremental and existing_by_key:
+        fast_candidates: list[str] = []
+        for fn in names:
+            k = fn.lower()
+            prev = existing_by_key.get(k)
+            if (
+                prev
+                and prev.get("verification") == "confirmed_license"
+                and prev.get("pushed_at")
+                and prev.get("evidence_path")
+                and prev.get("default_branch")
+            ):
+                fast_candidates.append(fn)
+            else:
+                full_verify_names.append(fn)
+
+        log(
+            f"Incremental mode: metadata-refreshing {len(fast_candidates)} confirmed_license repos "
+            f"(batch_size={metadata_batch_size}); full blob check queued for {len(full_verify_names)} repos."
+        )
+        reused = 0
+        requeued = 0
+        carried_on_err = 0
+
+        for start in range(0, len(fast_candidates), metadata_batch_size):
+            batch = fast_candidates[start : start + metadata_batch_size]
+            res = client.graphql(build_graphql_metadata_query(batch))
+            if not res or not isinstance(res.get("data"), dict):
+                log(f"  Metadata batch {start}..{start + len(batch)} failed; carrying forward previous records.")
+                for fn in batch:
+                    prev = existing_by_key.get(fn.lower())
+                    if prev:
+                        verified.append(dict(prev))
+                        carried_on_err += 1
+                continue
+            data = res["data"]
+            not_found = _not_found_aliases(res.get("errors"))
+            for idx, requested_name in enumerate(batch):
+                alias = f"r{idx}"
+                node = data.get(alias)
+                prev = existing_by_key.get(requested_name.lower())
+                if not node:
+                    if alias in not_found:
+                        continue
+                    if prev:
+                        verified.append(dict(prev))
+                        carried_on_err += 1
+                    continue
+                if node.get("isPrivate"):
+                    continue
+                full_name = node["nameWithOwner"]
+                default_branch = (node.get("defaultBranchRef") or {}).get("name") or "main"
+                if (
+                    prev
+                    and node.get("pushedAt") == prev.get("pushed_at")
+                    and default_branch == prev.get("default_branch")
+                ):
+                    cand = candidates.get(requested_name.lower()) or candidates.get(full_name.lower()) or {
+                        "sources": prev.get("sources") or [],
+                        "evidence_paths": [],
+                    }
+                    verified.append(
+                        _build_record_from_node(
+                            node,
+                            cand,
+                            prev,
+                            verification_status=prev["verification"],
+                            evidence_path=prev.get("evidence_path"),
+                            variant=prev.get("license_variant"),
+                            cites_spdx=bool(prev.get("cites_spdx_ref")),
+                            copyright_holder=prev.get("copyright_holder"),
+                            now=now,
+                        )
+                    )
+                    reused += 1
+                else:
+                    full_verify_names.append(full_name)
+                    record_candidate(candidates, full_name, "pushed_at_changed")
+                    requeued += 1
+            if (start // metadata_batch_size) % 10 == 0 or start + metadata_batch_size >= len(fast_candidates):
+                log(
+                    f"  Metadata checked {min(start + metadata_batch_size, len(fast_candidates))}/{len(fast_candidates)} "
+                    f"(reused={reused}, requeued={requeued}, carried_on_err={carried_on_err})"
+                )
+    else:
+        full_verify_names = names
+
+    log(f"Verifying {len(full_verify_names)} candidate repositories via full GraphQL (batch_size={batch_size})...")
+
+    for start in range(0, len(full_verify_names), batch_size):
+        batch = full_verify_names[start : start + batch_size]
         query = build_graphql_batch_query(batch)
         res = client.graphql(query)
         if not res or not isinstance(res.get("data"), dict):
@@ -659,10 +875,15 @@ def verify_candidates_graphql(
                 sub_res = client.graphql(build_graphql_batch_query(sub))
                 if sub_res and isinstance(sub_res.get("data"), dict):
                     _process_graphql_batch(sub, sub_res["data"], candidates, existing_by_key, verified, now)
+                else:
+                    for fn in sub:
+                        prev = existing_by_key.get(fn.lower())
+                        if prev:
+                            verified.append(dict(prev))
             continue
         _process_graphql_batch(batch, res["data"], candidates, existing_by_key, verified, now)
-        if (start // batch_size) % 10 == 0 or start + batch_size >= len(names):
-            log(f"  Verified {min(start + batch_size, len(names))}/{len(names)} (kept={len(verified)})")
+        if (start // batch_size) % 10 == 0 or start + batch_size >= len(full_verify_names):
+            log(f"  Verified {min(start + batch_size, len(full_verify_names))}/{len(full_verify_names)} (kept={len(verified)})")
 
     return verified
 
@@ -779,56 +1000,17 @@ def _process_graphql_batch(
         if verification_status == "unverified":
             continue
 
-        # Also skip bare forks of the-shop/mitnc itself (keep count clean, track separately in stats)
-        category = classify_category(full_name, node.get("description"), is_spec_fork)
-
-        topics = [
-            n["topic"]["name"]
-            for n in ((node.get("repositoryTopics") or {}).get("nodes") or [])
-            if n and n.get("topic") and n["topic"].get("name")
-        ]
-        lang_obj = node.get("primaryLanguage") or {}
-        lic_info = node.get("licenseInfo") or {}
-        desc = (node.get("description") or "").strip()
-        # Keep description compact and single-line safe
-        desc = re.sub(r"\s+", " ", desc)
-
-        evidence_url = (
-            f"https://github.com/{full_name}/blob/{default_branch}/{evidence_path}"
-            if evidence_path
-            else node["url"]
+        record = _build_record_from_node(
+            node,
+            cand,
+            prev,
+            verification_status=verification_status,
+            evidence_path=evidence_path,
+            variant=variant,
+            cites_spdx=cites_spdx,
+            copyright_holder=copyright_holder,
+            now=now,
         )
-
-        record = {
-            "full_name": full_name,
-            "url": node["url"],
-            "description": desc,
-            "stars": int(node.get("stargazerCount") or 0),
-            "forks": int(node.get("forkCount") or 0),
-            "watchers": int((node.get("watchers") or {}).get("totalCount") or 0),
-            "open_issues": int((node.get("issues") or {}).get("totalCount") or 0),
-            "language": lang_obj.get("name") or "Unknown",
-            "language_color": lang_obj.get("color") or "#6e7681",
-            "topics": topics,
-            "created_at": node.get("createdAt"),
-            "updated_at": node.get("updatedAt"),
-            "pushed_at": node.get("pushedAt"),
-            "is_archived": bool(node.get("isArchived")),
-            "is_fork": bool(node.get("isFork")),
-            "parent": parent_name,
-            "github_spdx": lic_info.get("spdxId") or "NONE",
-            "default_branch": default_branch,
-            "verification": verification_status,
-            "category": category,
-            "license_variant": variant,
-            "cites_spdx_ref": cites_spdx,
-            "copyright_holder": copyright_holder,
-            "evidence_path": evidence_path,
-            "evidence_url": evidence_url,
-            "sources": sorted(set(cand.get("sources") or [])),
-            "first_seen_at": prev["first_seen_at"] if prev and prev.get("first_seen_at") else now,
-            "last_verified_at": now,
-        }
         verified.append(record)
 
 
@@ -1014,6 +1196,8 @@ def main() -> int:
     parser.add_argument("--max-verify", type=int, default=None, help="Cap number of candidates verified (debug/fast runs).")
     parser.add_argument("--skip-code-search", action="store_true")
     parser.add_argument("--skip-repo-search", action="store_true")
+    parser.add_argument("--incremental", action="store_true", help="Only re-fetch license blobs for new/changed repos.")
+    parser.add_argument("--full-reverify", action="store_true", help="Force full 13-blob GraphQL re-verification for every repo.")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -1028,12 +1212,15 @@ def main() -> int:
 
     log(f"Starting MITNC-1.0 collection (mode={mode}, token_source={token_source})")
     client = GitHubClient(token)
+    if mode == "quick":
+        client.fast_fail_code_search_retry_sec = 60.0
     if args.skip_code_search:
         client.code_search_available = False
 
     existing_by_key, candidates = load_existing()
     existing_keys = set(existing_by_key.keys())
-    log(f"Loaded {len(existing_by_key)} existing records and {len(candidates)} seeded candidates.")
+    incremental = (args.incremental or (mode == "quick" and bool(existing_by_key))) and not args.full_reverify
+    log(f"Loaded {len(existing_by_key)} existing records and {len(candidates)} seeded candidates (incremental={incremental}).")
 
     if not args.skip_repo_search:
         discover_via_repo_search(client, candidates, max_pages=5 if mode == "full" else 3)
@@ -1052,6 +1239,7 @@ def main() -> int:
         existing_by_key,
         batch_size=35,
         max_verify=args.max_verify,
+        incremental=incremental,
     )
     verified = deduplicate_and_sort(verified)
     stats = compute_stats(

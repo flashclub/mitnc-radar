@@ -21,7 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -38,13 +38,18 @@ jobs:
 
       - name: Collect & verify MITNC-1.0 repositories
         env:
-          # Optional PAT secret enables full sharded GitHub Code Search.
-          # When unset, falls back cleanly to Repository Search + GraphQL re-verification.
+          # Optional PAT secret enables higher code-search throughput.
+          # Quick scheduled runs use incremental metadata refresh + fast-fail code search
+          # so unchanged confirmed_license repos do not trigger 13-blob GraphQL timeouts.
           MITNC_GH_TOKEN: ${{ secrets.MITNC_GH_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           MODE="${{ github.event.inputs.mode || 'auto' }}"
-          python3 scripts/collect.py --mode "$MODE"
+          if [ "$MODE" = "full" ]; then
+            python3 scripts/collect.py --mode full --full-reverify
+          else
+            python3 scripts/collect.py --mode "$MODE" --incremental
+          fi
 
       - name: Render README & static searchable site
         run: python3 scripts/render.py

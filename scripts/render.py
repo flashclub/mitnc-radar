@@ -178,8 +178,8 @@ Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 2 hours** via GitHub Actions (and on manual `workflow_dispatch`), regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, and live Open Graph cards (`docs/og.png`, `docs/og.svg`).
-   - *Tip for full Code Search coverage in Actions:* GitHub's default `GITHUB_TOKEN` cannot call `/search/code`. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** to enable full sharded Code Search on every scheduled run; without it, the workflow cleanly runs Repository Search + full GraphQL re-verification of all known repos.
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 2 hours** via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, and live Open Graph cards (`docs/og.png`, `docs/og.svg`).
+   - *Tip for higher Code Search throughput in Actions:* Default `GITHUB_TOKEN` hits strict secondary rate limits (`HTTP 429`) on `/search/code`; scheduled `quick` runs fast-fail when `Retry-After > 60s` so jobs finish cleanly. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** for full sharded Code Search runs (`workflow_dispatch` with `mode=full`).
 
 ## Data Files
 

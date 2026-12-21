@@ -79,6 +79,165 @@ Permission is hereby granted, free of charge, to any person obtaining a copy...
         self.assertFalse(collect.is_real_license_path("scripts/switch_license.py"))
         self.assertFalse(collect.is_real_license_path("articles/2026/12/19/MIT + NO CLAUDE License (MITNC-1.0).md"))
 
+    def test_metadata_query_omits_blobs(self) -> None:
+        q = collect.build_graphql_metadata_query(["acme/one", "acme/two"])
+        self.assertIn("pushedAt", q)
+        self.assertNotIn("object(expression:", q)
+
+    def test_incremental_verify_reuses_unchanged_and_requeues_changed(self) -> None:
+        existing = {
+            "acme/unchanged": {
+                "full_name": "acme/unchanged",
+                "url": "https://github.com/acme/unchanged",
+                "stars": 10,
+                "forks": 1,
+                "watchers": 1,
+                "open_issues": 0,
+                "language": "Python",
+                "language_color": "#3572A5",
+                "topics": [],
+                "created_at": "2025-01-01T00:00:00Z",
+                "updated_at": "2026-12-20T00:00:00Z",
+                "pushed_at": "2026-12-20T00:00:00Z",
+                "is_archived": False,
+                "is_fork": False,
+                "parent": None,
+                "github_spdx": "NOASSERTION",
+                "default_branch": "main",
+                "verification": "confirmed_license",
+                "category": "adopter",
+                "license_variant": "MITNC-1.0 (Standard)",
+                "cites_spdx_ref": True,
+                "copyright_holder": "Acme",
+                "evidence_path": "LICENSE",
+                "evidence_url": "https://github.com/acme/unchanged/blob/main/LICENSE",
+                "sources": ["existing_catalog"],
+                "first_seen_at": "2026-12-21T00:00:00Z",
+                "last_verified_at": "2026-12-21T00:00:00Z",
+            },
+            "acme/changed": {
+                "full_name": "acme/changed",
+                "url": "https://github.com/acme/changed",
+                "stars": 5,
+                "pushed_at": "2026-12-19T00:00:00Z",
+                "default_branch": "main",
+                "verification": "confirmed_license",
+                "category": "adopter",
+                "license_variant": "MITNC-1.0 (Standard)",
+                "cites_spdx_ref": True,
+                "copyright_holder": "Acme",
+                "evidence_path": "LICENSE",
+                "evidence_url": "https://github.com/acme/changed/blob/main/LICENSE",
+                "sources": ["existing_catalog"],
+                "first_seen_at": "2026-12-21T00:00:00Z",
+                "last_verified_at": "2026-12-21T00:00:00Z",
+            },
+        }
+        candidates = {
+            "acme/unchanged": {"full_name": "acme/unchanged", "sources": ["existing_catalog"], "evidence_paths": ["LICENSE"]},
+            "acme/changed": {"full_name": "acme/changed", "sources": ["existing_catalog"], "evidence_paths": ["LICENSE"]},
+            "acme/deleted": {"full_name": "acme/deleted", "sources": ["existing_catalog"], "evidence_paths": ["LICENSE"]},
+        }
+        existing["acme/deleted"] = dict(existing["acme/unchanged"], full_name="acme/deleted")
+
+        calls: list[str] = []
+
+        class FakeClient:
+            def graphql(self, query: str):
+                calls.append(query)
+                if "object(expression:" not in query:
+                    # Sorted alphabetically at priority (2, k): r0=acme/changed, r1=acme/deleted, r2=acme/unchanged
+                    return {
+                        "data": {
+                            "r0": {
+                                "nameWithOwner": "acme/changed",
+                                "url": "https://github.com/acme/changed",
+                                "description": "changed repo",
+                                "stargazerCount": 9,
+                                "forkCount": 0,
+                                "watchers": {"totalCount": 1},
+                                "issues": {"totalCount": 0},
+                                "primaryLanguage": {"name": "Rust", "color": "#dea584"},
+                                "repositoryTopics": {"nodes": []},
+                                "createdAt": "2025-01-01T00:00:00Z",
+                                "updatedAt": "2026-12-21T01:00:00Z",
+                                "pushedAt": "2026-12-21T01:00:00Z",
+                                "isArchived": False,
+                                "isFork": False,
+                                "isPrivate": False,
+                                "parent": None,
+                                "licenseInfo": {"spdxId": "NOASSERTION", "name": "Other"},
+                                "defaultBranchRef": {"name": "main"},
+                            },
+                            "r1": None,
+                            "r2": {
+                                "nameWithOwner": "acme/unchanged",
+                                "url": "https://github.com/acme/unchanged",
+                                "description": "unchanged repo",
+                                "stargazerCount": 42,
+                                "forkCount": 2,
+                                "watchers": {"totalCount": 3},
+                                "issues": {"totalCount": 0},
+                                "primaryLanguage": {"name": "Python", "color": "#3572A5"},
+                                "repositoryTopics": {"nodes": []},
+                                "createdAt": "2025-01-01T00:00:00Z",
+                                "updatedAt": "2026-12-21T00:00:00Z",
+                                "pushedAt": "2026-12-20T00:00:00Z",
+                                "isArchived": False,
+                                "isFork": False,
+                                "isPrivate": False,
+                                "parent": None,
+                                "licenseInfo": {"spdxId": "NOASSERTION", "name": "Other"},
+                                "defaultBranchRef": {"name": "main"},
+                            },
+                        },
+                        "errors": [{"type": "NOT_FOUND", "path": ["r1"]}],
+                    }
+                return {
+                    "data": {
+                        "r0": {
+                            "nameWithOwner": "acme/changed",
+                            "url": "https://github.com/acme/changed",
+                            "description": "changed repo",
+                            "stargazerCount": 9,
+                            "forkCount": 0,
+                            "watchers": {"totalCount": 1},
+                            "issues": {"totalCount": 0},
+                            "primaryLanguage": {"name": "Rust", "color": "#dea584"},
+                            "repositoryTopics": {"nodes": []},
+                            "createdAt": "2025-01-01T00:00:00Z",
+                            "updatedAt": "2026-12-21T01:00:00Z",
+                            "pushedAt": "2026-12-21T01:00:00Z",
+                            "isArchived": False,
+                            "isFork": False,
+                            "isPrivate": False,
+                            "parent": None,
+                            "licenseInfo": {"spdxId": "NOASSERTION", "name": "Other"},
+                            "defaultBranchRef": {"name": "main"},
+                            "lic": {"text": CANONICAL_SAMPLE},
+                        }
+                    }
+                }
+
+        results = collect.verify_candidates_graphql(
+            FakeClient(),
+            candidates,
+            existing,
+            incremental=True,
+        )
+        by_name = {r["full_name"]: r for r in results}
+        self.assertEqual(len(calls), 2)
+        self.assertIn("acme/unchanged", by_name)
+        self.assertEqual(by_name["acme/unchanged"]["stars"], 42)
+        self.assertIn("acme/changed", by_name)
+        self.assertEqual(by_name["acme/changed"]["stars"], 9)
+        self.assertNotIn("acme/deleted", by_name)
+
+    def test_rate_limit_abort_threshold(self) -> None:
+        client = collect.GitHubClient("dummy")
+        slept = client._sleep_for_rate_limit({"Retry-After": "732"}, is_code_search=True, abort_if_retry_gt=60.0)
+        self.assertFalse(slept)
+
 
 class TestDatasetIntegrity(unittest.TestCase):
     def test_repos_json_consistent(self) -> None:
