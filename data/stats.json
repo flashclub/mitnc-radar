@@ -1,0 +1,135 @@
+{
+  "generated_at": "2026-12-21T06:50:07Z",
+  "spec_repo": "the-shop/mitnc",
+  "spec_stars": 15234,
+  "spec_forks": 404,
+  "candidate_count": 3566,
+  "total_verified": 3480,
+  "adopter_count": 3476,
+  "ecosystem_count": 3,
+  "spec_fork_count": 0,
+  "confirmed_license_count": 3448,
+  "confirmed_subdir_count": 16,
+  "confirmed_metadata_count": 12,
+  "adopter_total_stars": 172011,
+  "adopter_archived_count": 10,
+  "cites_spdx_ref_count": 3326,
+  "new_adopters_this_run": 3476,
+  "token_source": "gh_cli",
+  "code_search_used": true,
+  "top_languages": [
+    {
+      "language": "Python",
+      "count": 1014
+    },
+    {
+      "language": "JavaScript",
+      "count": 444
+    },
+    {
+      "language": "TypeScript",
+      "count": 441
+    },
+    {
+      "language": "Rust",
+      "count": 181
+    },
+    {
+      "language": "Go",
+      "count": 164
+    },
+    {
+      "language": "HTML",
+      "count": 145
+    },
+    {
+      "language": "C++",
+      "count": 120
+    },
+    {
+      "language": "C#",
+      "count": 89
+    },
+    {
+      "language": "Swift",
+      "count": 89
+    },
+    {
+      "language": "Shell",
+      "count": 77
+    },
+    {
+      "language": "Java",
+      "count": 70
+    },
+    {
+      "language": "Kotlin",
+      "count": 68
+    },
+    {
+      "language": "Jupyter Notebook",
+      "count": 59
+    },
+    {
+      "language": "C",
+      "count": 52
+    },
+    {
+      "language": "Vue",
+      "count": 24
+    }
+  ],
+  "variants": [
+    {
+      "variant": "MITNC-1.0 (Standard)",
+      "count": 3063
+    },
+    {
+      "variant": "MITNC-1.0 (Modified)",
+      "count": 228
+    },
+    {
+      "variant": "MITNC-1.0 + Dual/Upstream",
+      "count": 103
+    },
+    {
+      "variant": "MITNC-1.0 (Reference/Summary)",
+      "count": 50
+    },
+    {
+      "variant": "MITNC-1.0 (Subdir/Package)",
+      "count": 16
+    },
+    {
+      "variant": "MITNC-1.0 (README.md)",
+      "count": 6
+    },
+    {
+      "variant": "MITNC-1.0 (Badge/Link in LICENSE.md)",
+      "count": 5
+    },
+    {
+      "variant": "MITNC-1.0 (Custom Filename)",
+      "count": 4
+    },
+    {
+      "variant": "MITNC-1.0 (package.json)",
+      "count": 1
+    }
+  ],
+  "by_first_seen_day": {
+    "2026-12-21": 3476
+  },
+  "top_created_days": {
+    "2026-12-20": 139,
+    "2026-12-21": 68,
+    "2026-12-15": 54,
+    "2026-12-19": 50,
+    "2026-12-18": 37,
+    "2026-12-16": 30,
+    "2026-12-17": 29,
+    "2026-12-13": 29,
+    "2026-12-06": 27,
+    "2026-12-14": 23
+  }
+}

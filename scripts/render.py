@@ -1,0 +1,661 @@
+#!/usr/bin/env python3
+"""Render README.md, README.zh-CN.md, and static searchable docs/ site from data/*.json."""
+
+from __future__ import annotations
+
+import datetime as dt
+import html
+import json
+import shutil
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+DOCS_DIR = ROOT / "docs"
+REPOS_JSON = DATA_DIR / "repos.json"
+STATS_JSON = DATA_DIR / "stats.json"
+HISTORY_JSON = DATA_DIR / "history.json"
+
+
+def esc_md(text: str | None, max_len: int = 120) -> str:
+    s = (text or "").replace("|", "\\|").replace("\r", " ").replace("\n", " ").strip()
+    if len(s) > max_len:
+        s = s[: max_len - 1].rstrip() + "…"
+    return s or "—"
+
+
+def fmt_int(n: int) -> str:
+    return f"{int(n):,}"
+
+
+def badge_label(ver: str, zh: bool = False) -> str:
+    if zh:
+        return {
+            "confirmed_license": "`LICENSE` 已核验",
+            "confirmed_subdir": "子目录 `LICENSE`",
+            "confirmed_metadata": "元数据/徽章声明",
+        }.get(ver, ver)
+    return {
+        "confirmed_license": "`LICENSE` verified",
+        "confirmed_subdir": "Subdir `LICENSE`",
+        "confirmed_metadata": "Metadata / badge",
+    }.get(ver, ver)
+
+
+def format_date(iso: str | None) -> str:
+    if not iso:
+        return "—"
+    return iso[:10]
+
+
+def render_table(rows: list[dict[str, Any]], zh: bool = False) -> str:
+    if zh:
+        header = "| # | 仓库 | ⭐ Stars | 语言 | 核验状态 | 证据 | 简介 |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- |"
+    else:
+        header = "| # | Repository | ⭐ Stars | Language | Verification | Evidence | Description |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- |"
+    lines = [header]
+    for idx, r in enumerate(rows, 1):
+        fn = r["full_name"]
+        url = r["url"]
+        ev_url = r["evidence_url"]
+        ev_path = r.get("evidence_path") or "repo"
+        desc = esc_md(r.get("description"), 110)
+        lang = esc_md(r.get("language") or "Unknown", 24)
+        ver = badge_label(r["verification"], zh=zh)
+        lines.append(
+            f"| {idx} | [{fn}]({url}) | {fmt_int(r['stars'])} | {lang} | {ver} | [{ev_path}]({ev_url}) | {desc} |"
+        )
+    return "\n".join(lines)
+
+
+def render_language_table(langs: list[dict[str, Any]], total: int, zh: bool = False) -> str:
+    header = "| 语言 | 仓库数 | 占比 |\n| :--- | ---: | ---: |" if zh else "| Language | Repos | Share |\n| :--- | ---: | ---: |"
+    lines = [header]
+    for item in langs[:12]:
+        count = int(item["count"])
+        pct = (count / total * 100) if total else 0.0
+        lines.append(f"| {item['language']} | {fmt_int(count)} | {pct:.1f}% |")
+    return "\n".join(lines)
+
+
+def render_readme_en(payload: dict[str, Any]) -> str:
+    stats = payload["stats"]
+    repos = payload["repos"]
+    adopters = [r for r in repos if r["category"] == "adopter"]
+    ecosystem = [r for r in repos if r["category"] == "ecosystem"]
+    top50 = adopters[:50]
+    newest = sorted(
+        [r for r in adopters if r["verification"] == "confirmed_license"],
+        key=lambda r: (r.get("created_at") or "", r["stars"]),
+        reverse=True,
+    )[:20]
+
+    gen = stats["generated_at"]
+    gen_badge = gen[:10].replace("-", "--")
+    adopter_count = stats["adopter_count"]
+    lic_count = stats["confirmed_license_count"]
+    subdir_count = stats["confirmed_subdir_count"]
+    meta_count = stats["confirmed_metadata_count"]
+    eco_count = stats["ecosystem_count"]
+    spec_stars = stats["spec_stars"]
+    total_stars = stats["adopter_total_stars"]
+
+    return f"""# MITNC Radar — MIT + NO CLAUDE (`MITNC-1.0`) Repository Index
+
+**[English](README.md) · [简体中文](README.zh-CN.md) · [Live Searchable Index](https://flashclub.github.io/mitnc-radar/) · [JSON](data/repos.json) · [CSV](data/repos.csv)**
+
+[![MITNC-1.0 Adopters](https://img.shields.io/badge/MITNC--1.0_adopters-{adopter_count}-red.svg)](data/repos.json)
+[![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-{lic_count}-brightgreen.svg)](data/repos.json)
+[![Last Updated](https://img.shields.io/badge/updated-{gen_badge}-blue.svg)](data/stats.json)
+[![Update Schedule](https://img.shields.io/badge/schedule-every_6h-8b5cf6.svg)](.github/workflows/update.yml)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+Automatically discovered and **GraphQL-verified** directory of public GitHub repositories adopting the **[MIT + NO CLAUDE License (`MITNC-1.0`)](https://github.com/the-shop/mitnc)** (`LicenseRef-MITNC-1.0`) — MIT-style permissive terms for everyone except **Anthropic, PBC** (its affiliates, crawlers, training/evaluation pipelines, products, and internal research models).
+
+> **Note on Open Source classification:** Because `MITNC-1.0` excludes a specific organization (Anthropic, PBC), it does **not** meet OSD §5 and is classified as a **source-available** license rather than OSI-approved Open Source. GitHub displays it as `Other`.
+
+---
+
+## Snapshot ({gen})
+
+| Metric | Value |
+| :--- | ---: |
+| Canonical spec [`the-shop/mitnc`](https://github.com/the-shop/mitnc) stars | **{fmt_int(spec_stars)}** |
+| Verified adopting repositories (`adopter`) | **{fmt_int(adopter_count)}** |
+| ↳ Root `LICENSE` strictly verified (`confirmed_license`) | **{fmt_int(lic_count)}** |
+| ↳ Subdirectory / package `LICENSE` verified (`confirmed_subdir`) | **{fmt_int(subdir_count)}** |
+| ↳ Metadata / README badge declared (`confirmed_metadata`) | **{fmt_int(meta_count)}** |
+| Ecosystem & tracker repos (`ecosystem`) | **{fmt_int(eco_count)}** |
+| Combined stars across verified adopters | **{fmt_int(total_stars)}** |
+| Adopters citing `LicenseRef-MITNC-1.0` | **{fmt_int(stats['cites_spdx_ref_count'])}** |
+| Unique candidates inspected this run | **{fmt_int(stats['candidate_count'])}** |
+
+> Raw forks of `the-shop/mitnc` ({fmt_int(stats['spec_fork_count'])} filtered) are excluded from adopter totals so the directory reflects genuine projects, not license mirrors.
+
+---
+
+## Top 50 Verified `MITNC-1.0` Adopters (by Stars)
+
+Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.html`](docs/index.html), [`data/repos.json`](data/repos.json), or [`data/repos.csv`](data/repos.csv).
+
+{render_table(top50, zh=False)}
+
+---
+
+## Recently Created & Verified (`confirmed_license`)
+
+{render_table(newest, zh=False)}
+
+---
+
+## Ecosystem, Trackers & License Builders
+
+{render_table(ecosystem, zh=False)}
+
+---
+
+## Language Breakdown
+
+{render_language_table(stats.get('top_languages') or [], adopter_count, zh=False)}
+
+---
+
+## How Discovery & Verification Works
+
+1. **Multi-channel discovery ([`scripts/collect.py`](scripts/collect.py)):**
+   - **Sharded GitHub Code Search** across `"MITNC-1.0" filename:LICENSE`, `"LicenseRef-MITNC-1.0" filename:LICENSE`, `"MIT + NO CLAUDE" filename:LICENSE`, `"NO CLAUDE EXCLUSION" filename:LICENSE`, plus `pyproject.toml`, `package.json`, `Cargo.toml`, `README`, and Shields.io badge queries. Dense byte-size buckets (`> 950` results) are recursively split to bypass GitHub's 1,000-result per-query ceiling.
+   - **Repository Search** across `topic:mitnc`, `topic:mitnc-1-0`, `topic:mit-no-claude`, `topic:no-claude`, and keyword searches sorted by stars and recently updated.
+   - **Carry-forward re-verification** of every previously cataloged repo.
+2. **Strict GraphQL verification:** Every candidate is fetched in batched GraphQL queries (35 repos/request) and checked against its actual `LICENSE`, `LICENSE.md`, `LICENSE.txt`, `LICENSE-MITNC`, `pyproject.toml`, `package.json`, `Cargo.toml`, and `README.md`.
+   - `confirmed_license`: Root license file contains both MITNC identifier/heading **and** Anthropic exclusion language.
+   - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
+   - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
+3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 6 hours** via GitHub Actions (and on manual `workflow_dispatch`).
+   - *Tip for full Code Search coverage in Actions:* GitHub's default `GITHUB_TOKEN` cannot call `/search/code`. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** to enable full sharded Code Search on every scheduled run; without it, the workflow cleanly runs Repository Search + full GraphQL re-verification of all known repos.
+
+## Data Files
+
+- [`data/repos.json`](data/repos.json) — Full structured catalog with evidence URLs, license variants, SPDX flag, copyright holders, topics, and timestamps
+- [`data/repos.csv`](data/repos.csv) — Flat CSV export for spreadsheets / pandas / DuckDB
+- [`data/stats.json`](data/stats.json) — Aggregate counts, language distribution, and variant breakdown
+- [`data/history.json`](data/history.json) — Append-only time-series growth snapshots
+
+## Local Usage
+
+```bash
+# Requires Python 3.10+ and an authenticated `gh` CLI (or MITNC_GH_TOKEN env var)
+python3 scripts/collect.py --mode full
+python3 scripts/render.py
+python3 -m unittest discover -s tests -v
+```
+
+## License
+
+This repository's original scripts, templates, and documentation are licensed under [`MITNC-1.0`](LICENSE) (`LicenseRef-MITNC-1.0`). Indexed repository metadata belongs to its respective authors and repositories on GitHub.
+"""
+
+
+def render_readme_zh(payload: dict[str, Any]) -> str:
+    stats = payload["stats"]
+    repos = payload["repos"]
+    adopters = [r for r in repos if r["category"] == "adopter"]
+    ecosystem = [r for r in repos if r["category"] == "ecosystem"]
+    top50 = adopters[:50]
+    newest = sorted(
+        [r for r in adopters if r["verification"] == "confirmed_license"],
+        key=lambda r: (r.get("created_at") or "", r["stars"]),
+        reverse=True,
+    )[:20]
+
+    gen = stats["generated_at"]
+    gen_badge = gen[:10].replace("-", "--")
+    adopter_count = stats["adopter_count"]
+    lic_count = stats["confirmed_license_count"]
+    subdir_count = stats["confirmed_subdir_count"]
+    meta_count = stats["confirmed_metadata_count"]
+    eco_count = stats["ecosystem_count"]
+    spec_stars = stats["spec_stars"]
+    total_stars = stats["adopter_total_stars"]
+
+    return f"""# MITNC Radar — `MIT + NO CLAUDE` (`MITNC-1.0`) 协议仓库追踪库
+
+**[English](README.md) · [简体中文](README.zh-CN.md) · [在线检索页](https://flashclub.github.io/mitnc-radar/) · [JSON 数据](data/repos.json) · [CSV 导出](data/repos.csv)**
+
+[![MITNC-1.0 采纳仓库](https://img.shields.io/badge/MITNC--1.0_仓库-{adopter_count}-red.svg)](data/repos.json)
+[![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-{lic_count}-brightgreen.svg)](data/repos.json)
+[![更新时间](https://img.shields.io/badge/更新时间-{gen_badge}-blue.svg)](data/stats.json)
+[![自动采集周期](https://img.shields.io/badge/自动采集-每6小时-8b5cf6.svg)](.github/workflows/update.yml)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+自动搜集并经 **GitHub GraphQL 逐库核验** 的 **[MIT + NO CLAUDE 协议（`MITNC-1.0`）](https://github.com/the-shop/mitnc)** 代码库目录。该协议（`LicenseRef-MITNC-1.0`）给予全世界标准的 MIT 式宽松授权，**唯独排除 Anthropic, PBC**（及其关联方、爬虫、训练/评测管线、产品与内部研究模型）。
+
+> **协议性质提示：** 由于明确排除了特定公司（Anthropic, PBC），`MITNC-1.0` 不符合 OSI 开源定义第 5 条（不得歧视特定个人或组织），在法律分类上属于 **源码可用（Source-Available）** 协议，而非传统 OSI 开源协议；GitHub 页面会显示为 `Other`。
+
+---
+
+## 数据总览（{gen}）
+
+| 指标 | 数值 |
+| :--- | ---: |
+| 协议源仓库 [`the-shop/mitnc`](https://github.com/the-shop/mitnc) Stars | **{fmt_int(spec_stars)}** |
+| 已核验采纳仓库（`adopter`） | **{fmt_int(adopter_count)}** |
+| ↳ 根目录 `LICENSE` 严格核验通过 | **{fmt_int(lic_count)}** |
+| ↳ 子目录 / 子包 `LICENSE` 核验通过 | **{fmt_int(subdir_count)}** |
+| ↳ `pyproject.toml` / `package.json` / `Cargo.toml` / README 徽章声明 | **{fmt_int(meta_count)}** |
+| 生态工具与追踪仓库（`ecosystem`） | **{fmt_int(eco_count)}** |
+| 已核验采纳仓库累计 Stars | **{fmt_int(total_stars)}** |
+| 显式标注 `LicenseRef-MITNC-1.0` 的仓库数 | **{fmt_int(stats['cites_spdx_ref_count'])}** |
+| 本轮检测的候选仓库总数 | **{fmt_int(stats['candidate_count'])}** |
+
+> 已自动过滤 `the-shop/mitnc` 的直接 Fork（共 {fmt_int(stats['spec_fork_count'])} 个），避免把协议镜像误计入采纳项目。
+
+---
+
+## Stars 排行 Top 50（已核验采纳 `MITNC-1.0`）
+
+完整 **{fmt_int(adopter_count)}** 个仓库可在 [`docs/index.html`](docs/index.html)、[`data/repos.json`](data/repos.json) 或 [`data/repos.csv`](data/repos.csv) 中检索与下载。
+
+{render_table(top50, zh=True)}
+
+---
+
+## 最新创建且根目录 `LICENSE` 已核验仓库
+
+{render_table(newest, zh=True)}
+
+---
+
+## 生态工具、榜单与协议生成器
+
+{render_table(ecosystem, zh=True)}
+
+---
+
+## 语言分布
+
+{render_language_table(stats.get('top_languages') or [], adopter_count, zh=True)}
+
+---
+
+## 采集与核验机制
+
+1. **多渠道分片发现（[`scripts/collect.py`](scripts/collect.py)）：**
+   - **字节数分片 Code Search**：围绕 `"MITNC-1.0" filename:LICENSE`、`"LicenseRef-MITNC-1.0" filename:LICENSE`、`"MIT + NO CLAUDE" filename:LICENSE` 等查询按文件字节数递归拆分，突破 GitHub 单次搜索 1,000 条上限；同时检索 `pyproject.toml`、`package.json`、`Cargo.toml` 与 README 徽章。
+   - **Repository Search**：覆盖 `topic:mitnc`、`topic:mitnc-1-0`、`topic:mit-no-claude`、`topic:no-claude` 与关键词搜索（按 Stars 与更新时间排序）。
+   - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
+2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
+3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
+   - GitHub Actions **每 6 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md` 与 `docs/`。
+   - *提升 Actions 覆盖率提示：* GitHub 默认的 `GITHUB_TOKEN` 无权调用 `/search/code`。如需在云端 Actions 启用完整分片 Code Search，只需在仓库 Secrets 中添加只读 PAT **`MITNC_GH_TOKEN`**；未配置时会自动回退到 Repository Search + 存量全量 GraphQL 复核。
+
+## 本地运行
+
+```bash
+python3 scripts/collect.py --mode full
+python3 scripts/render.py
+python3 -m unittest discover -s tests -v
+```
+
+## 许可说明
+
+本仓库的脚本、页面与原创说明采用 [`MITNC-1.0`](LICENSE)（`LicenseRef-MITNC-1.0`）。所收录的第三方仓库元数据版权归其各自作者与项目所有。
+"""
+
+
+def build_sparkline_svg(history: list[dict[str, Any]]) -> str:
+    if len(history) < 2:
+        return ""
+    pts = [int(h.get("adopter_count") or 0) for h in history]
+    lo, hi = min(pts), max(pts)
+    span = max(hi - lo, 1)
+    w, h = 240, 44
+    coords = []
+    for i, val in enumerate(pts):
+        x = (i / (len(pts) - 1)) * (w - 8) + 4
+        y = h - 6 - ((val - lo) / span) * (h - 12)
+        coords.append(f"{x:.1f},{y:.1f}")
+    poly = " ".join(coords)
+    return (
+        f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" class="spark" aria-label="Adoption trend">'
+        f'<polyline fill="none" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="{poly}" />'
+        f"</svg>"
+    )
+
+
+def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
+    stats = payload["stats"]
+    repos = [r for r in payload["repos"] if r["category"] != "spec_fork"]
+    # Slim payload for fast client rendering
+    slim_repos = [
+        {
+            "n": r["full_name"],
+            "u": r["url"],
+            "d": r.get("description") or "",
+            "s": r["stars"],
+            "f": r["forks"],
+            "l": r.get("language") or "Unknown",
+            "lc": r.get("language_color") or "#6e7681",
+            "t": (r.get("topics") or [])[:6],
+            "v": r["verification"],
+            "c": r["category"],
+            "var": r.get("license_variant") or "",
+            "spdx": bool(r.get("cites_spdx_ref")),
+            "ep": r.get("evidence_path") or "",
+            "eu": r["evidence_url"],
+            "ca": (r.get("created_at") or "")[:10],
+            "pa": (r.get("pushed_at") or "")[:10],
+            "fa": (r.get("first_seen_at") or "")[:10],
+            "ar": bool(r.get("is_archived")),
+        }
+        for r in repos
+    ]
+    lang_options = [item["language"] for item in (stats.get("top_languages") or [])]
+    embedded_json = json.dumps(slim_repos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    spark_svg = build_sparkline_svg(history)
+    gen = html.escape(stats["generated_at"])
+
+    return f"""<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MITNC Radar — MIT + NO CLAUDE (MITNC-1.0) Repository Index</title>
+  <meta name="description" content="Auto-collected, GraphQL-verified directory of GitHub repositories adopting the MIT + NO CLAUDE (MITNC-1.0) license." />
+  <style>
+    :root {{
+      --bg: #0b0d12;
+      --bg-elev: #12161f;
+      --bg-elev-2: #181d29;
+      --border: #252b3b;
+      --text: #eef1f7;
+      --muted: #98a2b8;
+      --accent: #ff5c5c;
+      --accent-soft: rgba(255, 92, 92, 0.14);
+      --green: #3ddc97;
+      --green-soft: rgba(61, 220, 151, 0.13);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --blue: #60a5fa;
+      --blue-soft: rgba(96, 165, 250, 0.14);
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }}
+    * {{ box-sizing: border-box; }}
+    html, body {{ margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.5; }}
+    a {{ color: #93c5fd; text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+    .wrap {{ max-width: 1220px; margin: 0 auto; padding: 32px 20px 64px; }}
+    .hero {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }}
+    .eyebrow {{ display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; font-family: var(--mono); letter-spacing: 0.02em; }}
+    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
+    h1 {{ margin: 12px 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; line-height: 1.1; }}
+    .subtitle {{ margin: 0; color: var(--muted); max-width: 720px; font-size: 15px; }}
+    .actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+    .btn {{ display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }}
+    .btn:hover {{ background: var(--bg-elev-2); text-decoration: none; }}
+    .btn-primary {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+    .btn-primary:hover {{ filter: brightness(1.08); background: var(--accent); }}
+    .stats {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin: 24px 0; }}
+    .card {{ background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }}
+    .stat-label {{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }}
+    .stat-val {{ font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
+    .stat-sub {{ font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }}
+    .controls {{ display: grid; grid-template-columns: 2fr repeat(4, minmax(130px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
+    @media (max-width: 900px) {{ .controls {{ grid-template-columns: 1fr 1fr; }} .controls input {{ grid-column: 1 / -1; }} }}
+    input, select {{ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px; outline: none; }}
+    input:focus, select:focus {{ border-color: var(--accent); }}
+    .meta-bar {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }}
+    .table-wrap {{ background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }}
+    table {{ width: 100%; border-collapse: collapse; min-width: 820px; }}
+    th, td {{ padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }}
+    th {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #10141d; position: sticky; top: 0; }}
+    tbody tr:hover {{ background: rgba(255, 255, 255, 0.025); }}
+    .repo-name {{ font-weight: 600; font-family: var(--mono); font-size: 13px; }}
+    .repo-desc {{ font-size: 13px; color: var(--muted); margin-top: 4px; max-width: 520px; }}
+    .topics {{ display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }}
+    .topic {{ font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--bg-elev-2); color: #b5bfd4; border: 1px solid var(--border); }}
+    .pill {{ display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; font-family: var(--mono); }}
+    .pill-lic {{ background: var(--green-soft); color: var(--green); }}
+    .pill-sub {{ background: var(--blue-soft); color: var(--blue); }}
+    .pill-meta {{ background: var(--amber-soft); color: var(--amber); }}
+    .pill-spec {{ background: var(--accent-soft); color: var(--accent); }}
+    .lang-dot {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }}
+    .num {{ text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; }}
+    .pager {{ display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }}
+    .footer {{ margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }}
+    .spark {{ margin-top: 6px; display: block; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · 每 6 小时自动更新</div>
+        <h1>MITNC Radar</h1>
+        <p class="subtitle">
+          自动搜集并经 GitHub GraphQL 逐库核验的 <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> 协议代码库索引：对所有人宽松授权，唯独排除 Anthropic, PBC。
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">协议源 the-shop/mitnc</a>
+        <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">下载 JSON</a>
+        <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">下载 CSV</a>
+        <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub 仓库</a>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="card">
+        <div class="stat-label">已核验采纳仓库 (Adopters)</div>
+        <div class="stat-val">{fmt_int(stats['adopter_count'])}</div>
+        <div class="stat-sub">累计 Stars: {fmt_int(stats['adopter_total_stars'])}</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">根目录 LICENSE 严格核验</div>
+        <div class="stat-val" style="color:var(--green)">{fmt_int(stats['confirmed_license_count'])}</div>
+        <div class="stat-sub">子目录: {fmt_int(stats['confirmed_subdir_count'])} · 元数据: {fmt_int(stats['confirmed_metadata_count'])}</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">the-shop/mitnc Stars</div>
+        <div class="stat-val" style="color:var(--accent)">{fmt_int(stats['spec_stars'])}</div>
+        <div class="stat-sub">过滤 Fork 镜像: {fmt_int(stats['spec_fork_count'])}</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">生态工具 &amp; 追踪项目</div>
+        <div class="stat-val">{fmt_int(stats['ecosystem_count'])}</div>
+        <div class="stat-sub">SPDX 标注: {fmt_int(stats['cites_spdx_ref_count'])}</div>
+      </div>
+      <div class="card">
+        <div class="stat-label">最近核验时间 (UTC)</div>
+        <div class="stat-val" style="font-size:17px; margin-top:4px;">{gen.replace("T", " ").replace("Z", "")}</div>
+        {spark_svg}
+      </div>
+    </section>
+
+    <section class="controls">
+      <input id="q" type="search" placeholder="搜索仓库名、描述、topic、语言…" />
+      <select id="cat">
+        <option value="adopter">仅采纳项目 (adopter)</option>
+        <option value="all">全部类别</option>
+        <option value="ecosystem">生态/榜单 (ecosystem)</option>
+        <option value="spec">协议源 (spec)</option>
+      </select>
+      <select id="ver">
+        <option value="all">全部核验级别</option>
+        <option value="confirmed_license">根目录 LICENSE</option>
+        <option value="confirmed_subdir">子目录 LICENSE</option>
+        <option value="confirmed_metadata">元数据 / README 徽章</option>
+      </select>
+      <select id="lang">
+        <option value="all">全部语言</option>
+        {"".join(f'<option value="{html.escape(l)}">{html.escape(l)}</option>' for l in lang_options)}
+      </select>
+      <select id="sort">
+        <option value="stars">按 Stars 降序</option>
+        <option value="created">按创建时间最新</option>
+        <option value="pushed">按最近更新</option>
+        <option value="first_seen">按首次收录</option>
+      </select>
+    </section>
+
+    <div class="meta-bar">
+      <div id="count-label">Loading…</div>
+      <div>说明：因排除特定实体，MITNC-1.0 属于 Source-Available 协议（非 OSI Open Source）。</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>仓库 / 简介</th>
+            <th style="width:110px;">语言</th>
+            <th style="width:90px; text-align:right;">Stars</th>
+            <th style="width:150px;">核验级别</th>
+            <th style="width:110px;">证据 / 更新</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button class="btn" id="prev">上一页</button>
+      <span id="page-info" style="font-size:13px; color:var(--muted);"></span>
+      <button class="btn" id="next">下一页</button>
+    </div>
+
+    <footer class="footer">
+      <div>Data updated: <code>{gen}</code> · Maintained by <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
+      <div>Original code &amp; index licensed under <a href="https://github.com/flashclub/mitnc-radar/blob/main/LICENSE">MITNC-1.0</a></div>
+    </footer>
+  </div>
+
+  <script>
+    const DATA = {embedded_json};
+    const PAGE_SIZE = 50;
+    let page = 1;
+
+    const els = {{
+      q: document.getElementById("q"),
+      cat: document.getElementById("cat"),
+      ver: document.getElementById("ver"),
+      lang: document.getElementById("lang"),
+      sort: document.getElementById("sort"),
+      rows: document.getElementById("rows"),
+      count: document.getElementById("count-label"),
+      pageInfo: document.getElementById("page-info"),
+      prev: document.getElementById("prev"),
+      next: document.getElementById("next"),
+    }};
+
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[c]));
+
+    const verPill = (v, c) => {{
+      if (c === "spec") return '<span class="pill pill-spec">SPEC</span>';
+      if (v === "confirmed_license") return '<span class="pill pill-lic">LICENSE 已核验</span>';
+      if (v === "confirmed_subdir") return '<span class="pill pill-sub">子目录 LICENSE</span>';
+      return '<span class="pill pill-meta">元数据/徽章</span>';
+    }};
+
+    function filtered() {{
+      const q = els.q.value.trim().toLowerCase();
+      const cat = els.cat.value;
+      const ver = els.ver.value;
+      const lang = els.lang.value;
+      const sort = els.sort.value;
+
+      let list = DATA.filter((r) => {{
+        if (cat !== "all" && r.c !== cat) return false;
+        if (ver !== "all" && r.v !== ver) return false;
+        if (lang !== "all" && r.l !== lang) return false;
+        if (q) {{
+          const hay = (r.n + " " + r.d + " " + r.l + " " + (r.t || []).join(" ")).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }}
+        return true;
+      }});
+
+      list.sort((a, b) => {{
+        if (sort === "created") return (b.ca || "").localeCompare(a.ca || "") || b.s - a.s;
+        if (sort === "pushed") return (b.pa || "").localeCompare(a.pa || "") || b.s - a.s;
+        if (sort === "first_seen") return (b.fa || "").localeCompare(a.fa || "") || b.s - a.s;
+        return b.s - a.s || a.n.localeCompare(b.n);
+      }});
+      return list;
+    }}
+
+    function render() {{
+      const list = filtered();
+      const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (page > pages) page = pages;
+      const start = (page - 1) * PAGE_SIZE;
+      const slice = list.slice(start, start + PAGE_SIZE);
+
+      els.count.textContent = `共匹配 ${{list.length.toLocaleString()}} 个仓库`;
+      els.pageInfo.textContent = `第 ${{page}} / ${{pages}} 页`;
+      els.prev.disabled = page <= 1;
+      els.next.disabled = page >= pages;
+
+      els.rows.innerHTML = slice.map((r, i) => {{
+        const topics = (r.t || []).map((t) => `<span class="topic">${{esc(t)}}</span>`).join("");
+        const archived = r.ar ? ' <span class="topic">archived</span>' : "";
+        return `<tr>
+          <td class="num" style="color:var(--muted)">${{start + i + 1}}</td>
+          <td>
+            <div class="repo-name"><a href="${{esc(r.u)}}" target="_blank" rel="noopener">${{esc(r.n)}}</a>${{archived}}</div>
+            ${{r.d ? `<div class="repo-desc">${{esc(r.d)}}</div>` : ""}}
+            ${{topics ? `<div class="topics">${{topics}}</div>` : ""}}
+          </td>
+          <td><span class="lang-dot" style="background:${{esc(r.lc)}}"></span>${{esc(r.l)}}</td>
+          <td class="num"><strong>${{r.s.toLocaleString()}}</strong></td>
+          <td>${{verPill(r.v, r.c)}}</td>
+          <td>
+            <div style="font-family:var(--mono); font-size:12px;"><a href="${{esc(r.eu)}}" target="_blank" rel="noopener">${{esc(r.ep || "repo")}}</a></div>
+            <div style="font-size:11px; color:var(--muted); font-family:var(--mono);">${{esc(r.pa || r.ca)}}</div>
+          </td>
+        </tr>`;
+      }}).join("");
+    }}
+
+    ["q", "cat", "ver", "lang", "sort"].forEach((k) => {{
+      els[k].addEventListener("input", () => {{ page = 1; render(); }});
+      els[k].addEventListener("change", () => {{ page = 1; render(); }});
+    }});
+    els.prev.addEventListener("click", () => {{ if (page > 1) {{ page--; render(); window.scrollTo({{ top: 0, behavior: "smooth" }}); }} }});
+    els.next.addEventListener("click", () => {{ page++; render(); window.scrollTo({{ top: 0, behavior: "smooth" }}); }});
+    render();
+  </script>
+</body>
+</html>
+"""
+
+
+def main() -> int:
+    if not REPOS_JSON.exists():
+        raise SystemExit(f"Missing {REPOS_JSON}. Run scripts/collect.py first.")
+    payload = json.loads(REPOS_JSON.read_text(encoding="utf-8"))
+    history = json.loads(HISTORY_JSON.read_text(encoding="utf-8")) if HISTORY_JSON.exists() else []
+
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    (ROOT / "README.md").write_text(render_readme_en(payload), encoding="utf-8")
+    (ROOT / "README.zh-CN.md").write_text(render_readme_zh(payload), encoding="utf-8")
+    (DOCS_DIR / "index.html").write_text(render_html(payload, history), encoding="utf-8")
+    (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    # Clean up redundant data copies inside docs/ to keep git history compact
+    for name in ("repos.json", "repos.csv", "stats.json", "history.json"):
+        stale = DOCS_DIR / name
+        if stale.exists():
+            stale.unlink()
+
+    print(
+        f"Rendered README.md, README.zh-CN.md, and docs/index.html "
+        f"({payload['stats']['adopter_count']} verified adopters)."
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,63 @@
+name: Update MITNC-1.0 Index
+
+on:
+  schedule:
+    # Run every 6 hours (UTC)
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Collection mode (auto / full / quick)"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mitnc-radar-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect & verify MITNC-1.0 repositories
+        env:
+          # Optional PAT secret enables full sharded GitHub Code Search.
+          # When unset, falls back cleanly to Repository Search + GraphQL re-verification.
+          MITNC_GH_TOKEN: ${{ secrets.MITNC_GH_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          MODE="${{ github.event.inputs.mode || 'auto' }}"
+          python3 scripts/collect.py --mode "$MODE"
+
+      - name: Render README & static searchable site
+        run: python3 scripts/render.py
+
+      - name: Run integrity tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Commit & push updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/ README.md README.zh-CN.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          COUNT=$(python3 -c 'import json; print(json.load(open("data/stats.json"))["adopter_count"])')
+          git commit -m "chore(data): update MITNC-1.0 index (${COUNT} verified adopters)"
+          git push
