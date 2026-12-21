@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MITNC Radar — MIT + NO CLAUDE (MITNC-1.0) Repository Index</title>
-  <meta name="description" content="Auto-collected, GraphQL-verified directory of GitHub repositories adopting the MIT + NO CLAUDE (MITNC-1.0) license." />
+  <title>MITNC Radar — 3,476 Verified MIT + NO CLAUDE (MITNC-1.0) Repos</title>
+  <meta name="description" content="3,476 verified GitHub repositories adopting MITNC-1.0 (3,448 root LICENSE verified, 172,011 combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. Auto-updated every 2 hours." />
+  <link rel="canonical" href="https://flashclub.github.io/mitnc-radar/" />
+  <!-- Open Graph (auto-updated every 2 hours) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MITNC Radar" />
+  <meta property="og:title" content="MITNC Radar — 3,476 Verified MIT + NO CLAUDE (MITNC-1.0) Repos" />
+  <meta property="og:description" content="3,476 verified GitHub repositories adopting MITNC-1.0 (3,448 root LICENSE verified, 172,011 combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. Auto-updated every 2 hours." />
+  <meta property="og:url" content="https://flashclub.github.io/mitnc-radar/" />
+  <meta property="og:image" content="https://flashclub.github.io/mitnc-radar/og.png?v=202612210650" />
+  <meta property="og:image:secure_url" content="https://flashclub.github.io/mitnc-radar/og.png?v=202612210650" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MITNC Radar — 3,476 Verified MIT + NO CLAUDE (MITNC-1.0) Repos" />
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MITNC Radar — 3,476 Verified MIT + NO CLAUDE (MITNC-1.0) Repos" />
+  <meta name="twitter:description" content="3,476 verified GitHub repositories adopting MITNC-1.0 (3,448 root LICENSE verified, 172,011 combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. Auto-updated every 2 hours." />
+  <meta name="twitter:image" content="https://flashclub.github.io/mitnc-radar/og.png?v=202612210650" />
+  <meta name="theme-color" content="#ff5c5c" />
   <style>
     :root {
       --bg: #0b0d12;
@@ -25,7 +44,7 @@
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.5; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }
     a { color: #93c5fd; text-decoration: none; }
     a:hover { text-decoration: underline; }
     .wrap { max-width: 1220px; margin: 0 auto; padding: 32px 20px 64px; }
@@ -58,8 +77,8 @@
     .hero-counter-sub strong { color: var(--text); font-family: var(--mono); font-variant-numeric: tabular-nums; }
     .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; font-family: var(--mono); letter-spacing: 0.02em; }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    h1 { margin: 12px 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; line-height: 1.1; }
-    .subtitle { margin: 0; color: var(--muted); max-width: 820px; font-size: 15px; }
+    h1 { margin: 0; font-size: clamp(32px, 4.2vw, 46px); letter-spacing: -0.025em; line-height: 1.08; }
+    .subtitle { margin: 0; color: var(--muted); max-width: 680px; font-size: 15px; }
     .actions { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }
     .btn:hover { background: var(--bg-elev-2); text-decoration: none; }
@@ -70,13 +89,13 @@
     .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
     .stat-val { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
     .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
-    .controls { display: grid; grid-template-columns: 2fr repeat(4, minmax(130px, 1fr)); gap: 10px; margin: 20px 0 14px; }
+    .controls { display: grid; grid-template-columns: 2fr repeat(4, minmax(135px, 1fr)); gap: 10px; margin: 20px 0 14px; }
     @media (max-width: 900px) { .controls { grid-template-columns: 1fr 1fr; } .controls input { grid-column: 1 / -1; } }
     input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px; outline: none; }
     input:focus, select:focus { border-color: var(--accent); }
     .meta-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }
     .table-wrap { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; min-width: 840px; }
     th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #10141d; position: sticky; top: 0; }
     tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
@@ -101,87 +120,88 @@
   <div class="wrap">
     <header class="hero">
       <div class="hero-main">
-        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · 每 6 小时自动更新</div>
-        <h1 style="margin:0;">MITNC Radar</h1>
+        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · Updated every 2h</div>
+        <h1>MITNC Radar</h1>
         <p class="subtitle">
-          自动搜集并经 GitHub GraphQL 逐库核验的 <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> 协议代码库索引：对所有人宽松授权，唯独排除 Anthropic, PBC。
+          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting the <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> license: MIT-style permissive terms for everyone except Anthropic, PBC.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">协议源 the-shop/mitnc</a>
-          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">下载 JSON</a>
-          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">下载 CSV</a>
-          <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">Canonical Spec</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">Download JSON</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">Download CSV</a>
+          <a class="btn" href="./og.png" target="_blank" rel="noopener">Live OG Card</a>
+          <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub Repo</a>
         </div>
       </div>
-      <div class="hero-counter-card" aria-label="支持 MITNC-1.0 协议的项目总数">
-        <div class="hero-counter-label"><span class="dot"></span> 已核验支持 MITNC-1.0 协议的项目</div>
+      <div class="hero-counter-card" aria-label="Total verified MITNC-1.0 repositories">
+        <div class="hero-counter-label"><span class="dot"></span> Verified MITNC-1.0 Repositories</div>
         <div class="hero-counter-num" id="hero-total" data-target="3476">3,476</div>
         <div class="hero-counter-sub">
-          <span>根目录 <code>LICENSE</code>: <strong style="color:var(--green)">3,448</strong></span>
-          <span>子目录: <strong>16</strong></span>
-          <span>徽章声明: <strong>12</strong></span>
-          <span>累计 Stars: <strong>172,011</strong></span>
+          <span>Root <code>LICENSE</code>: <strong style="color:var(--green)">3,448</strong></span>
+          <span>Subdir: <strong>16</strong></span>
+          <span>Metadata: <strong>12</strong></span>
+          <span>Stars: <strong>172,011</strong></span>
         </div>
       </div>
     </header>
 
     <section class="stats">
       <div class="card">
-        <div class="stat-label">已核验采纳仓库 (Adopters)</div>
+        <div class="stat-label">Verified Adopters</div>
         <div class="stat-val">3,476</div>
-        <div class="stat-sub">累计 Stars: 172,011</div>
+        <div class="stat-sub">Combined stars: 172,011</div>
       </div>
       <div class="card">
-        <div class="stat-label">根目录 LICENSE 严格核验</div>
+        <div class="stat-label">Root LICENSE Verified</div>
         <div class="stat-val" style="color:var(--green)">3,448</div>
-        <div class="stat-sub">子目录: 16 · 元数据: 12</div>
+        <div class="stat-sub">Subdir: 16 · Badge: 12</div>
       </div>
       <div class="card">
         <div class="stat-label">the-shop/mitnc Stars</div>
         <div class="stat-val" style="color:var(--accent)">15,234</div>
-        <div class="stat-sub">过滤 Fork 镜像: 0</div>
+        <div class="stat-sub">Spec forks filtered: 0</div>
       </div>
       <div class="card">
-        <div class="stat-label">生态工具 &amp; 追踪项目</div>
+        <div class="stat-label">Ecosystem &amp; Trackers</div>
         <div class="stat-val">3</div>
-        <div class="stat-sub">SPDX 标注: 3,326</div>
+        <div class="stat-sub">SPDX tagged: 3,326</div>
       </div>
       <div class="card">
-        <div class="stat-label">最近核验时间 (UTC)</div>
-        <div class="stat-val" style="font-size:17px; margin-top:4px;">2026-12-21 06:50:07</div>
+        <div class="stat-label">Last Verified (UTC)</div>
+        <div class="stat-val" style="font-size:17px; margin-top:4px;">2026-12-21 06:50:07 UTC</div>
         
       </div>
     </section>
 
     <section class="controls">
-      <input id="q" type="search" placeholder="搜索仓库名、描述、topic、语言…" />
+      <input id="q" type="search" placeholder="Search repos, descriptions, topics, languages…" />
       <select id="cat">
-        <option value="adopter">仅采纳项目 (adopter)</option>
-        <option value="all">全部类别</option>
-        <option value="ecosystem">生态/榜单 (ecosystem)</option>
-        <option value="spec">协议源 (spec)</option>
+        <option value="adopter">Adopters only</option>
+        <option value="all">All categories</option>
+        <option value="ecosystem">Ecosystem / trackers</option>
+        <option value="spec">Canonical spec</option>
       </select>
       <select id="ver">
-        <option value="all">全部核验级别</option>
-        <option value="confirmed_license">根目录 LICENSE</option>
-        <option value="confirmed_subdir">子目录 LICENSE</option>
-        <option value="confirmed_metadata">元数据 / README 徽章</option>
+        <option value="all">All verification levels</option>
+        <option value="confirmed_license">Root LICENSE verified</option>
+        <option value="confirmed_subdir">Subdir LICENSE</option>
+        <option value="confirmed_metadata">Metadata / badge</option>
       </select>
       <select id="lang">
-        <option value="all">全部语言</option>
+        <option value="all">All languages</option>
         <option value="Python">Python</option><option value="JavaScript">JavaScript</option><option value="TypeScript">TypeScript</option><option value="Rust">Rust</option><option value="Go">Go</option><option value="HTML">HTML</option><option value="C++">C++</option><option value="C#">C#</option><option value="Swift">Swift</option><option value="Shell">Shell</option><option value="Java">Java</option><option value="Kotlin">Kotlin</option><option value="Jupyter Notebook">Jupyter Notebook</option><option value="C">C</option><option value="Vue">Vue</option>
       </select>
       <select id="sort">
-        <option value="stars">按 Stars 降序</option>
-        <option value="created">按创建时间最新</option>
-        <option value="pushed">按最近更新</option>
-        <option value="first_seen">按首次收录</option>
+        <option value="stars">Sort: Stars (high → low)</option>
+        <option value="created">Sort: Newly created</option>
+        <option value="pushed">Sort: Recently pushed</option>
+        <option value="first_seen">Sort: First indexed</option>
       </select>
     </section>
 
     <div class="meta-bar">
       <div id="count-label">Loading…</div>
-      <div>说明：因排除特定实体，MITNC-1.0 属于 Source-Available 协议（非 OSI Open Source）。</div>
+      <div>Note: Because it excludes a specific entity, MITNC-1.0 is source-available (not OSI Open Source).</div>
     </div>
 
     <div class="table-wrap">
@@ -189,11 +209,11 @@
         <thead>
           <tr>
             <th style="width:48px;">#</th>
-            <th>仓库 / 简介</th>
-            <th style="width:140px;">语言</th>
+            <th>Repository / Description</th>
+            <th style="width:140px;">Language</th>
             <th style="width:96px; text-align:right;">Stars</th>
-            <th style="width:152px;">核验级别</th>
-            <th style="width:124px;">证据 / 更新</th>
+            <th style="width:152px;">Verification</th>
+            <th style="width:124px;">Evidence / Date</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -201,13 +221,13 @@
     </div>
 
     <div class="pager">
-      <button class="btn" id="prev">上一页</button>
+      <button class="btn" id="prev">Previous</button>
       <span id="page-info" style="font-size:13px; color:var(--muted);"></span>
-      <button class="btn" id="next">下一页</button>
+      <button class="btn" id="next">Next</button>
     </div>
 
     <footer class="footer">
-      <div>Data updated: <code>2026-12-21T06:50:07Z</code> · Maintained by <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
+      <div>Updated every 2h via GitHub Actions · Last run: <code>2026-12-21T06:50:07Z</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
       <div>Original code &amp; index licensed under <a href="https://github.com/flashclub/mitnc-radar/blob/main/LICENSE">MITNC-1.0</a></div>
     </footer>
   </div>
@@ -234,9 +254,9 @@
 
     const verPill = (v, c) => {
       if (c === "spec") return '<span class="pill pill-spec">SPEC</span>';
-      if (v === "confirmed_license") return '<span class="pill pill-lic">LICENSE 已核验</span>';
-      if (v === "confirmed_subdir") return '<span class="pill pill-sub">子目录 LICENSE</span>';
-      return '<span class="pill pill-meta">元数据/徽章</span>';
+      if (v === "confirmed_license") return '<span class="pill pill-lic">LICENSE verified</span>';
+      if (v === "confirmed_subdir") return '<span class="pill pill-sub">Subdir LICENSE</span>';
+      return '<span class="pill pill-meta">Metadata / badge</span>';
     };
 
     function filtered() {
@@ -273,8 +293,8 @@
       const start = (page - 1) * PAGE_SIZE;
       const slice = list.slice(start, start + PAGE_SIZE);
 
-      els.count.textContent = `共匹配 ${list.length.toLocaleString()} 个仓库`;
-      els.pageInfo.textContent = `第 ${page} / ${pages} 页`;
+      els.count.textContent = `Showing ${list.length.toLocaleString()} matching repositories`;
+      els.pageInfo.textContent = `Page ${page} of ${pages}`;
       els.prev.disabled = page <= 1;
       els.next.disabled = page >= pages;
 

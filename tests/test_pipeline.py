@@ -109,6 +109,15 @@ class TestDatasetIntegrity(unittest.TestCase):
         self.assertTrue((ROOT / "README.md").exists())
         self.assertTrue((ROOT / "README.zh-CN.md").exists())
         self.assertTrue((ROOT / "docs" / "index.html").exists())
+        og_png = ROOT / "docs" / "og.png"
+        self.assertTrue(og_png.exists())
+        self.assertGreater(og_png.stat().st_size, 10_000)
+        # Validate PNG signature & exact 1200x630 dimensions without extra deps
+        raw = og_png.read_bytes()
+        self.assertEqual(raw[:8], b"\x89PNG\r\n\x1a\n")
+        w = int.from_bytes(raw[16:20], "big")
+        h = int.from_bytes(raw[20:24], "big")
+        self.assertEqual((w, h), (1200, 630))
 
 
 if __name__ == "__main__":

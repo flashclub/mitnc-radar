@@ -2,8 +2,8 @@ name: Update MITNC-1.0 Index
 
 on:
   schedule:
-    # Run every 6 hours (UTC)
-    - cron: "17 */6 * * *"
+    # Run every 2 hours (UTC)
+    - cron: "17 */2 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -33,6 +33,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Pillow for live OG card generation
+        run: python3 -m pip install --quiet pillow
+
       - name: Collect & verify MITNC-1.0 repositories
         env:
           # Optional PAT secret enables full sharded GitHub Code Search.
@@ -60,4 +63,5 @@ jobs:
           fi
           COUNT=$(python3 -c 'import json; print(json.load(open("data/stats.json"))["adopter_count"])')
           git commit -m "chore(data): update MITNC-1.0 index (${COUNT} verified adopters)"
+          git pull --rebase --autostash origin main
           git push

@@ -5,8 +5,10 @@
 [![MITNC-1.0 采纳仓库](https://img.shields.io/badge/MITNC--1.0_仓库-3476-red.svg)](data/repos.json)
 [![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-3448-brightgreen.svg)](data/repos.json)
 [![更新时间](https://img.shields.io/badge/更新时间-2026--12--21-blue.svg)](data/stats.json)
-[![自动采集周期](https://img.shields.io/badge/自动采集-每6小时-8b5cf6.svg)](.github/workflows/update.yml)
+[![自动采集周期](https://img.shields.io/badge/自动采集-每2小时-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+![MITNC Radar Live Stats](docs/og.png)
 
 自动搜集并经 **GitHub GraphQL 逐库核验** 的 **[MIT + NO CLAUDE 协议（`MITNC-1.0`）](https://github.com/the-shop/mitnc)** 代码库目录。该协议（`LicenseRef-MITNC-1.0`）给予全世界标准的 MIT 式宽松授权，**唯独排除 Anthropic, PBC**（及其关联方、爬虫、训练/评测管线、产品与内部研究模型）。
 
@@ -155,7 +157,7 @@
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 6 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md` 与 `docs/`。
+   - GitHub Actions **每 2 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html` 与实时 OG 图（`docs/og.png`、`docs/og.svg`）。
    - *提升 Actions 覆盖率提示：* GitHub 默认的 `GITHUB_TOKEN` 无权调用 `/search/code`。如需在云端 Actions 启用完整分片 Code Search，只需在仓库 Secrets 中添加只读 PAT **`MITNC_GH_TOKEN`**；未配置时会自动回退到 Repository Search + 存量全量 GraphQL 复核。
 
 ## 本地运行

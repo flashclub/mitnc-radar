@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <radialGradient id="glow" cx="27%" cy="42%" r="38%">
+      <stop offset="0%" stop-color="#ff5c5c" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#ff5c5c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="numGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ff6262"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0b0d12"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <rect x="20" y="20" width="1160" height="590" rx="22" fill="none" stroke="#343c52" stroke-width="2"/>
+  <rect x="56" y="48" width="332" height="34" rx="17" fill="#ff5c5c" fill-opacity="0.14" stroke="#ff5c5c" stroke-opacity="0.5"/>
+  <circle cx="75" cy="65" r="5" fill="#ff5c5c"/>
+  <text x="89" y="70" fill="#ffa5a5" font-size="13" font-weight="700" font-family="ui-monospace, monospace">MITNC-1.0 · SOURCE-AVAILABLE TRACKER</text>
+  <text x="1144" y="70" text-anchor="end" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">UPDATED 2026-12-21 06:50 UTC · EVERY 2H</text>
+  <text x="56" y="142" fill="#f1f5f9" font-size="34" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar</text>
+  <text x="52" y="294" fill="url(#numGrad)" font-size="146" font-weight="800" font-family="system-ui, sans-serif">3,476</text>
+  <text x="56" y="346" fill="#eef1f7" font-size="24" font-weight="700" font-family="system-ui, sans-serif">Verified GitHub repos adopting MIT + NO CLAUDE</text>
+  <text x="56" y="378" fill="#98a2b8" font-size="18" font-family="system-ui, sans-serif">MIT-style terms for everyone — except Anthropic, PBC.</text>
+  <g>
+    <rect x="56" y="442" width="212" height="104" rx="14" fill="#121620" stroke="#3ddc97" stroke-opacity="0.35"/>
+    <text x="74" y="486" fill="#3ddc97" font-size="30" font-weight="800" font-family="system-ui, sans-serif">3,448</text>
+    <text x="74" y="518" fill="#98a2b8" font-size="14" font-family="system-ui, sans-serif">Root LICENSE Verified</text>
+    <rect x="284" y="442" width="212" height="104" rx="14" fill="#121620" stroke="#fbbf24" stroke-opacity="0.35"/>
+    <text x="302" y="486" fill="#fbbf24" font-size="30" font-weight="800" font-family="system-ui, sans-serif">172.0K</text>
+    <text x="302" y="518" fill="#98a2b8" font-size="14" font-family="system-ui, sans-serif">Combined Stars</text>
+    <rect x="512" y="442" width="212" height="104" rx="14" fill="#121620" stroke="#ff5c5c" stroke-opacity="0.35"/>
+    <text x="530" y="486" fill="#ff5c5c" font-size="30" font-weight="800" font-family="system-ui, sans-serif">15,234</text>
+    <text x="530" y="518" fill="#98a2b8" font-size="14" font-family="system-ui, sans-serif">the-shop/mitnc Stars</text>
+  </g>
+  <rect x="768" y="114" width="376" height="432" rx="18" fill="#121620" stroke="#2c3448"/>
+  <text x="792" y="148" fill="#94a3b8" font-size="13" font-weight="700" font-family="ui-monospace, monospace">TOP LANGUAGES</text>
+  <text x="792" y="180" fill="#e2e8f0" font-size="16" font-weight="700" font-family="system-ui, sans-serif">Python</text><text x="1120" y="180" text-anchor="end" fill="#94a3b8" font-size="15" font-family="ui-monospace, monospace">1,014</text><rect x="792" y="192" width="328" height="10" rx="5" fill="#202636"/><rect x="792" y="192" width="328" height="10" rx="5" fill="#3572A5"/><text x="792" y="242" fill="#e2e8f0" font-size="16" font-weight="700" font-family="system-ui, sans-serif">JavaScript</text><text x="1120" y="242" text-anchor="end" fill="#94a3b8" font-size="15" font-family="ui-monospace, monospace">444</text><rect x="792" y="254" width="328" height="10" rx="5" fill="#202636"/><rect x="792" y="254" width="143" height="10" rx="5" fill="#f1e05a"/><text x="792" y="304" fill="#e2e8f0" font-size="16" font-weight="700" font-family="system-ui, sans-serif">TypeScript</text><text x="1120" y="304" text-anchor="end" fill="#94a3b8" font-size="15" font-family="ui-monospace, monospace">441</text><rect x="792" y="316" width="328" height="10" rx="5" fill="#202636"/><rect x="792" y="316" width="142" height="10" rx="5" fill="#3178c6"/><text x="792" y="366" fill="#e2e8f0" font-size="16" font-weight="700" font-family="system-ui, sans-serif">Rust</text><text x="1120" y="366" text-anchor="end" fill="#94a3b8" font-size="15" font-family="ui-monospace, monospace">181</text><rect x="792" y="378" width="328" height="10" rx="5" fill="#202636"/><rect x="792" y="378" width="58" height="10" rx="5" fill="#dea584"/><text x="792" y="428" fill="#e2e8f0" font-size="16" font-weight="700" font-family="system-ui, sans-serif">Go</text><text x="1120" y="428" text-anchor="end" fill="#94a3b8" font-size="15" font-family="ui-monospace, monospace">164</text><rect x="792" y="440" width="328" height="10" rx="5" fill="#202636"/><rect x="792" y="440" width="53" height="10" rx="5" fill="#00ADD8"/>
+  <line x1="792" y1="480" x2="1120" y2="480" stroke="#2c3448"/>
+  <text x="792" y="514" fill="#98a2b8" font-size="13" font-family="ui-monospace, monospace">Subdir: 16 · Badge: 12 · SPDX: 3,326</text>
+  <text x="56" y="584" fill="#748098" font-size="13" font-family="ui-monospace, monospace">flashclub.github.io/mitnc-radar  ·  github.com/flashclub/mitnc-radar</text>
+</svg>

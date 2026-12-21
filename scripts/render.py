@@ -6,11 +6,15 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import re
 import shutil
+import sys
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+from generate_og import generate_og  # noqa: E402
 DATA_DIR = ROOT / "data"
 DOCS_DIR = ROOT / "docs"
 REPOS_JSON = DATA_DIR / "repos.json"
@@ -108,8 +112,10 @@ def render_readme_en(payload: dict[str, Any]) -> str:
 [![MITNC-1.0 Adopters](https://img.shields.io/badge/MITNC--1.0_adopters-{adopter_count}-red.svg)](data/repos.json)
 [![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-{lic_count}-brightgreen.svg)](data/repos.json)
 [![Last Updated](https://img.shields.io/badge/updated-{gen_badge}-blue.svg)](data/stats.json)
-[![Update Schedule](https://img.shields.io/badge/schedule-every_6h-8b5cf6.svg)](.github/workflows/update.yml)
+[![Update Schedule](https://img.shields.io/badge/schedule-every_2h-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+![MITNC Radar Live Stats](docs/og.png)
 
 Automatically discovered and **GraphQL-verified** directory of public GitHub repositories adopting the **[MIT + NO CLAUDE License (`MITNC-1.0`)](https://github.com/the-shop/mitnc)** (`LicenseRef-MITNC-1.0`) — MIT-style permissive terms for everyone except **Anthropic, PBC** (its affiliates, crawlers, training/evaluation pipelines, products, and internal research models).
 
@@ -172,7 +178,7 @@ Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 6 hours** via GitHub Actions (and on manual `workflow_dispatch`).
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 2 hours** via GitHub Actions (and on manual `workflow_dispatch`), regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, and live Open Graph cards (`docs/og.png`, `docs/og.svg`).
    - *Tip for full Code Search coverage in Actions:* GitHub's default `GITHUB_TOKEN` cannot call `/search/code`. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** to enable full sharded Code Search on every scheduled run; without it, the workflow cleanly runs Repository Search + full GraphQL re-verification of all known repos.
 
 ## Data Files
@@ -226,8 +232,10 @@ def render_readme_zh(payload: dict[str, Any]) -> str:
 [![MITNC-1.0 采纳仓库](https://img.shields.io/badge/MITNC--1.0_仓库-{adopter_count}-red.svg)](data/repos.json)
 [![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-{lic_count}-brightgreen.svg)](data/repos.json)
 [![更新时间](https://img.shields.io/badge/更新时间-{gen_badge}-blue.svg)](data/stats.json)
-[![自动采集周期](https://img.shields.io/badge/自动采集-每6小时-8b5cf6.svg)](.github/workflows/update.yml)
+[![自动采集周期](https://img.shields.io/badge/自动采集-每2小时-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+![MITNC Radar Live Stats](docs/og.png)
 
 自动搜集并经 **GitHub GraphQL 逐库核验** 的 **[MIT + NO CLAUDE 协议（`MITNC-1.0`）](https://github.com/the-shop/mitnc)** 代码库目录。该协议（`LicenseRef-MITNC-1.0`）给予全世界标准的 MIT 式宽松授权，**唯独排除 Anthropic, PBC**（及其关联方、爬虫、训练/评测管线、产品与内部研究模型）。
 
@@ -287,7 +295,7 @@ def render_readme_zh(payload: dict[str, Any]) -> str:
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 6 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md` 与 `docs/`。
+   - GitHub Actions **每 2 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html` 与实时 OG 图（`docs/og.png`、`docs/og.svg`）。
    - *提升 Actions 覆盖率提示：* GitHub 默认的 `GITHUB_TOKEN` 无权调用 `/search/code`。如需在云端 Actions 启用完整分片 Code Search，只需在仓库 Secrets 中添加只读 PAT **`MITNC_GH_TOKEN`**；未配置时会自动回退到 Repository Search + 存量全量 GraphQL 复核。
 
 ## 本地运行
@@ -355,14 +363,45 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     embedded_json = json.dumps(slim_repos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     spark_svg = build_sparkline_svg(history)
     gen = html.escape(stats["generated_at"])
+    gen_display = html.escape(stats["generated_at"].replace("T", " ").replace("Z", " UTC"))
+    og_ver = re.sub(r"[^0-9]", "", stats["generated_at"])[:12] or "1"
+    adopter_fmt = fmt_int(stats["adopter_count"])
+    lic_fmt = fmt_int(stats["confirmed_license_count"])
+    stars_fmt = fmt_int(stats["adopter_total_stars"])
+    og_title = html.escape(f"MITNC Radar — {adopter_fmt} Verified MIT + NO CLAUDE (MITNC-1.0) Repos")
+    og_desc = html.escape(
+        f"{adopter_fmt} verified GitHub repositories adopting MITNC-1.0 ({lic_fmt} root LICENSE verified, "
+        f"{stars_fmt} combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. "
+        f"Auto-updated every 2 hours."
+    )
+    og_url = f"https://flashclub.github.io/mitnc-radar/og.png?v={og_ver}"
 
     return f"""<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MITNC Radar — MIT + NO CLAUDE (MITNC-1.0) Repository Index</title>
-  <meta name="description" content="Auto-collected, GraphQL-verified directory of GitHub repositories adopting the MIT + NO CLAUDE (MITNC-1.0) license." />
+  <title>{og_title}</title>
+  <meta name="description" content="{og_desc}" />
+  <link rel="canonical" href="https://flashclub.github.io/mitnc-radar/" />
+  <!-- Open Graph (auto-updated every 2 hours) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MITNC Radar" />
+  <meta property="og:title" content="{og_title}" />
+  <meta property="og:description" content="{og_desc}" />
+  <meta property="og:url" content="https://flashclub.github.io/mitnc-radar/" />
+  <meta property="og:image" content="{og_url}" />
+  <meta property="og:image:secure_url" content="{og_url}" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="{og_title}" />
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{og_title}" />
+  <meta name="twitter:description" content="{og_desc}" />
+  <meta name="twitter:image" content="{og_url}" />
+  <meta name="theme-color" content="#ff5c5c" />
   <style>
     :root {{
       --bg: #0b0d12;
@@ -383,7 +422,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }}
     * {{ box-sizing: border-box; }}
-    html, body {{ margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.5; }}
+    html, body {{ margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; line-height: 1.5; }}
     a {{ color: #93c5fd; text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .wrap {{ max-width: 1220px; margin: 0 auto; padding: 32px 20px 64px; }}
@@ -416,8 +455,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .hero-counter-sub strong {{ color: var(--text); font-family: var(--mono); font-variant-numeric: tabular-nums; }}
     .eyebrow {{ display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; font-family: var(--mono); letter-spacing: 0.02em; }}
     .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
-    h1 {{ margin: 12px 0 8px; font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; line-height: 1.1; }}
-    .subtitle {{ margin: 0; color: var(--muted); max-width: 820px; font-size: 15px; }}
+    h1 {{ margin: 0; font-size: clamp(32px, 4.2vw, 46px); letter-spacing: -0.025em; line-height: 1.08; }}
+    .subtitle {{ margin: 0; color: var(--muted); max-width: 680px; font-size: 15px; }}
     .actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
     .btn {{ display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }}
     .btn:hover {{ background: var(--bg-elev-2); text-decoration: none; }}
@@ -428,13 +467,13 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .stat-label {{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }}
     .stat-val {{ font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
     .stat-sub {{ font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }}
-    .controls {{ display: grid; grid-template-columns: 2fr repeat(4, minmax(130px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
+    .controls {{ display: grid; grid-template-columns: 2fr repeat(4, minmax(135px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
     @media (max-width: 900px) {{ .controls {{ grid-template-columns: 1fr 1fr; }} .controls input {{ grid-column: 1 / -1; }} }}
     input, select {{ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px; outline: none; }}
     input:focus, select:focus {{ border-color: var(--accent); }}
     .meta-bar {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }}
     .table-wrap {{ background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }}
-    table {{ width: 100%; border-collapse: collapse; min-width: 820px; }}
+    table {{ width: 100%; border-collapse: collapse; min-width: 840px; }}
     th, td {{ padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }}
     th {{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: #10141d; position: sticky; top: 0; }}
     tbody tr:hover {{ background: rgba(255, 255, 255, 0.025); }}
@@ -459,87 +498,88 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
   <div class="wrap">
     <header class="hero">
       <div class="hero-main">
-        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · 每 6 小时自动更新</div>
-        <h1 style="margin:0;">MITNC Radar</h1>
+        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · Updated every 2h</div>
+        <h1>MITNC Radar</h1>
         <p class="subtitle">
-          自动搜集并经 GitHub GraphQL 逐库核验的 <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> 协议代码库索引：对所有人宽松授权，唯独排除 Anthropic, PBC。
+          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting the <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> license: MIT-style permissive terms for everyone except Anthropic, PBC.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">协议源 the-shop/mitnc</a>
-          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">下载 JSON</a>
-          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">下载 CSV</a>
-          <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub 仓库</a>
+          <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">Canonical Spec</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">Download JSON</a>
+          <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">Download CSV</a>
+          <a class="btn" href="./og.png" target="_blank" rel="noopener">Live OG Card</a>
+          <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub Repo</a>
         </div>
       </div>
-      <div class="hero-counter-card" aria-label="支持 MITNC-1.0 协议的项目总数">
-        <div class="hero-counter-label"><span class="dot"></span> 已核验支持 MITNC-1.0 协议的项目</div>
-        <div class="hero-counter-num" id="hero-total" data-target="{int(stats['adopter_count'])}">{fmt_int(stats['adopter_count'])}</div>
+      <div class="hero-counter-card" aria-label="Total verified MITNC-1.0 repositories">
+        <div class="hero-counter-label"><span class="dot"></span> Verified MITNC-1.0 Repositories</div>
+        <div class="hero-counter-num" id="hero-total" data-target="{int(stats['adopter_count'])}">{adopter_fmt}</div>
         <div class="hero-counter-sub">
-          <span>根目录 <code>LICENSE</code>: <strong style="color:var(--green)">{fmt_int(stats['confirmed_license_count'])}</strong></span>
-          <span>子目录: <strong>{fmt_int(stats['confirmed_subdir_count'])}</strong></span>
-          <span>徽章声明: <strong>{fmt_int(stats['confirmed_metadata_count'])}</strong></span>
-          <span>累计 Stars: <strong>{fmt_int(stats['adopter_total_stars'])}</strong></span>
+          <span>Root <code>LICENSE</code>: <strong style="color:var(--green)">{lic_fmt}</strong></span>
+          <span>Subdir: <strong>{fmt_int(stats['confirmed_subdir_count'])}</strong></span>
+          <span>Metadata: <strong>{fmt_int(stats['confirmed_metadata_count'])}</strong></span>
+          <span>Stars: <strong>{stars_fmt}</strong></span>
         </div>
       </div>
     </header>
 
     <section class="stats">
       <div class="card">
-        <div class="stat-label">已核验采纳仓库 (Adopters)</div>
-        <div class="stat-val">{fmt_int(stats['adopter_count'])}</div>
-        <div class="stat-sub">累计 Stars: {fmt_int(stats['adopter_total_stars'])}</div>
+        <div class="stat-label">Verified Adopters</div>
+        <div class="stat-val">{adopter_fmt}</div>
+        <div class="stat-sub">Combined stars: {stars_fmt}</div>
       </div>
       <div class="card">
-        <div class="stat-label">根目录 LICENSE 严格核验</div>
-        <div class="stat-val" style="color:var(--green)">{fmt_int(stats['confirmed_license_count'])}</div>
-        <div class="stat-sub">子目录: {fmt_int(stats['confirmed_subdir_count'])} · 元数据: {fmt_int(stats['confirmed_metadata_count'])}</div>
+        <div class="stat-label">Root LICENSE Verified</div>
+        <div class="stat-val" style="color:var(--green)">{lic_fmt}</div>
+        <div class="stat-sub">Subdir: {fmt_int(stats['confirmed_subdir_count'])} · Badge: {fmt_int(stats['confirmed_metadata_count'])}</div>
       </div>
       <div class="card">
         <div class="stat-label">the-shop/mitnc Stars</div>
         <div class="stat-val" style="color:var(--accent)">{fmt_int(stats['spec_stars'])}</div>
-        <div class="stat-sub">过滤 Fork 镜像: {fmt_int(stats['spec_fork_count'])}</div>
+        <div class="stat-sub">Spec forks filtered: {fmt_int(stats['spec_fork_count'])}</div>
       </div>
       <div class="card">
-        <div class="stat-label">生态工具 &amp; 追踪项目</div>
+        <div class="stat-label">Ecosystem &amp; Trackers</div>
         <div class="stat-val">{fmt_int(stats['ecosystem_count'])}</div>
-        <div class="stat-sub">SPDX 标注: {fmt_int(stats['cites_spdx_ref_count'])}</div>
+        <div class="stat-sub">SPDX tagged: {fmt_int(stats['cites_spdx_ref_count'])}</div>
       </div>
       <div class="card">
-        <div class="stat-label">最近核验时间 (UTC)</div>
-        <div class="stat-val" style="font-size:17px; margin-top:4px;">{gen.replace("T", " ").replace("Z", "")}</div>
+        <div class="stat-label">Last Verified (UTC)</div>
+        <div class="stat-val" style="font-size:17px; margin-top:4px;">{gen_display}</div>
         {spark_svg}
       </div>
     </section>
 
     <section class="controls">
-      <input id="q" type="search" placeholder="搜索仓库名、描述、topic、语言…" />
+      <input id="q" type="search" placeholder="Search repos, descriptions, topics, languages…" />
       <select id="cat">
-        <option value="adopter">仅采纳项目 (adopter)</option>
-        <option value="all">全部类别</option>
-        <option value="ecosystem">生态/榜单 (ecosystem)</option>
-        <option value="spec">协议源 (spec)</option>
+        <option value="adopter">Adopters only</option>
+        <option value="all">All categories</option>
+        <option value="ecosystem">Ecosystem / trackers</option>
+        <option value="spec">Canonical spec</option>
       </select>
       <select id="ver">
-        <option value="all">全部核验级别</option>
-        <option value="confirmed_license">根目录 LICENSE</option>
-        <option value="confirmed_subdir">子目录 LICENSE</option>
-        <option value="confirmed_metadata">元数据 / README 徽章</option>
+        <option value="all">All verification levels</option>
+        <option value="confirmed_license">Root LICENSE verified</option>
+        <option value="confirmed_subdir">Subdir LICENSE</option>
+        <option value="confirmed_metadata">Metadata / badge</option>
       </select>
       <select id="lang">
-        <option value="all">全部语言</option>
+        <option value="all">All languages</option>
         {"".join(f'<option value="{html.escape(l)}">{html.escape(l)}</option>' for l in lang_options)}
       </select>
       <select id="sort">
-        <option value="stars">按 Stars 降序</option>
-        <option value="created">按创建时间最新</option>
-        <option value="pushed">按最近更新</option>
-        <option value="first_seen">按首次收录</option>
+        <option value="stars">Sort: Stars (high → low)</option>
+        <option value="created">Sort: Newly created</option>
+        <option value="pushed">Sort: Recently pushed</option>
+        <option value="first_seen">Sort: First indexed</option>
       </select>
     </section>
 
     <div class="meta-bar">
       <div id="count-label">Loading…</div>
-      <div>说明：因排除特定实体，MITNC-1.0 属于 Source-Available 协议（非 OSI Open Source）。</div>
+      <div>Note: Because it excludes a specific entity, MITNC-1.0 is source-available (not OSI Open Source).</div>
     </div>
 
     <div class="table-wrap">
@@ -547,11 +587,11 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         <thead>
           <tr>
             <th style="width:48px;">#</th>
-            <th>仓库 / 简介</th>
-            <th style="width:140px;">语言</th>
+            <th>Repository / Description</th>
+            <th style="width:140px;">Language</th>
             <th style="width:96px; text-align:right;">Stars</th>
-            <th style="width:152px;">核验级别</th>
-            <th style="width:124px;">证据 / 更新</th>
+            <th style="width:152px;">Verification</th>
+            <th style="width:124px;">Evidence / Date</th>
           </tr>
         </thead>
         <tbody id="rows"></tbody>
@@ -559,13 +599,13 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     </div>
 
     <div class="pager">
-      <button class="btn" id="prev">上一页</button>
+      <button class="btn" id="prev">Previous</button>
       <span id="page-info" style="font-size:13px; color:var(--muted);"></span>
-      <button class="btn" id="next">下一页</button>
+      <button class="btn" id="next">Next</button>
     </div>
 
     <footer class="footer">
-      <div>Data updated: <code>{gen}</code> · Maintained by <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
+      <div>Updated every 2h via GitHub Actions · Last run: <code>{gen}</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
       <div>Original code &amp; index licensed under <a href="https://github.com/flashclub/mitnc-radar/blob/main/LICENSE">MITNC-1.0</a></div>
     </footer>
   </div>
@@ -592,9 +632,9 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
 
     const verPill = (v, c) => {{
       if (c === "spec") return '<span class="pill pill-spec">SPEC</span>';
-      if (v === "confirmed_license") return '<span class="pill pill-lic">LICENSE 已核验</span>';
-      if (v === "confirmed_subdir") return '<span class="pill pill-sub">子目录 LICENSE</span>';
-      return '<span class="pill pill-meta">元数据/徽章</span>';
+      if (v === "confirmed_license") return '<span class="pill pill-lic">LICENSE verified</span>';
+      if (v === "confirmed_subdir") return '<span class="pill pill-sub">Subdir LICENSE</span>';
+      return '<span class="pill pill-meta">Metadata / badge</span>';
     }};
 
     function filtered() {{
@@ -631,8 +671,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       const start = (page - 1) * PAGE_SIZE;
       const slice = list.slice(start, start + PAGE_SIZE);
 
-      els.count.textContent = `共匹配 ${{list.length.toLocaleString()}} 个仓库`;
-      els.pageInfo.textContent = `第 ${{page}} / ${{pages}} 页`;
+      els.count.textContent = `Showing ${{list.length.toLocaleString()}} matching repositories`;
+      els.pageInfo.textContent = `Page ${{page}} of ${{pages}}`;
       els.prev.disabled = page <= 1;
       els.next.disabled = page >= pages;
 
@@ -696,6 +736,7 @@ def main() -> int:
     (ROOT / "README.zh-CN.md").write_text(render_readme_zh(payload), encoding="utf-8")
     (DOCS_DIR / "index.html").write_text(render_html(payload, history), encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    png_path, svg_path = generate_og(payload["stats"])
     # Clean up redundant data copies inside docs/ to keep git history compact
     for name in ("repos.json", "repos.csv", "stats.json", "history.json"):
         stale = DOCS_DIR / name
@@ -703,8 +744,8 @@ def main() -> int:
             stale.unlink()
 
     print(
-        f"Rendered README.md, README.zh-CN.md, and docs/index.html "
-        f"({payload['stats']['adopter_count']} verified adopters)."
+        f"Rendered README.md, README.zh-CN.md, docs/index.html, {png_path.name} ({png_path.stat().st_size:,} B), "
+        f"and {svg_path.name} ({payload['stats']['adopter_count']} verified adopters)."
     )
     return 0
 
