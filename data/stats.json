@@ -1,100 +1,100 @@
 {
-  "generated_at": "2026-12-21T06:50:07Z",
+  "generated_at": "2026-12-21T09:10:58Z",
   "spec_repo": "the-shop/mitnc",
-  "spec_stars": 15234,
-  "spec_forks": 404,
-  "candidate_count": 3566,
-  "total_verified": 3480,
-  "adopter_count": 3476,
-  "ecosystem_count": 3,
+  "spec_stars": 16535,
+  "spec_forks": 434,
+  "candidate_count": 3846,
+  "total_verified": 3779,
+  "adopter_count": 3774,
+  "ecosystem_count": 4,
   "spec_fork_count": 0,
-  "confirmed_license_count": 3448,
+  "confirmed_license_count": 3740,
   "confirmed_subdir_count": 16,
-  "confirmed_metadata_count": 12,
-  "adopter_total_stars": 172011,
+  "confirmed_metadata_count": 18,
+  "adopter_total_stars": 176901,
   "adopter_archived_count": 10,
-  "cites_spdx_ref_count": 3326,
-  "new_adopters_this_run": 3476,
-  "token_source": "gh_cli",
-  "code_search_used": true,
+  "cites_spdx_ref_count": 3621,
+  "new_adopters_this_run": 326,
+  "token_source": "GITHUB_TOKEN",
+  "code_search_used": false,
   "top_languages": [
     {
       "language": "Python",
-      "count": 1014
+      "count": 1108
     },
     {
       "language": "JavaScript",
-      "count": 444
+      "count": 494
     },
     {
       "language": "TypeScript",
-      "count": 441
+      "count": 477
     },
     {
       "language": "Rust",
-      "count": 181
+      "count": 198
     },
     {
       "language": "Go",
-      "count": 164
+      "count": 175
     },
     {
       "language": "HTML",
-      "count": 145
+      "count": 155
     },
     {
       "language": "C++",
-      "count": 120
+      "count": 126
     },
     {
       "language": "C#",
-      "count": 89
+      "count": 97
     },
     {
       "language": "Swift",
-      "count": 89
+      "count": 93
     },
     {
       "language": "Shell",
-      "count": 77
-    },
-    {
-      "language": "Java",
-      "count": 70
+      "count": 81
     },
     {
       "language": "Kotlin",
-      "count": 68
+      "count": 75
+    },
+    {
+      "language": "Java",
+      "count": 73
     },
     {
       "language": "Jupyter Notebook",
-      "count": 59
+      "count": 61
     },
     {
       "language": "C",
-      "count": 52
+      "count": 54
     },
     {
       "language": "Vue",
-      "count": 24
+      "count": 25
     }
   ],
   "variants": [
     {
       "variant": "MITNC-1.0 (Standard)",
-      "count": 3063
+      "count": 3316
     },
     {
       "variant": "MITNC-1.0 (Modified)",
-      "count": 228
+      "count": 261
     },
     {
       "variant": "MITNC-1.0 + Dual/Upstream",
-      "count": 103
+      "count": 104
     },
     {
       "variant": "MITNC-1.0 (Reference/Summary)",
-      "count": 50
+      "count": 55
     },
     {
       "variant": "MITNC-1.0 (Subdir/Package)",
@@ -102,7 +102,7 @@
     },
     {
       "variant": "MITNC-1.0 (README.md)",
-      "count": 6
+      "count": 11
     },
     {
       "variant": "MITNC-1.0 (Badge/Link in LICENSE.md)",
@@ -115,21 +115,25 @@
     {
       "variant": "MITNC-1.0 (package.json)",
       "count": 1
+    },
+    {
+      "variant": "MITNC-1.0 (pyproject.toml)",
+      "count": 1
     }
   ],
   "by_first_seen_day": {
-    "2026-12-21": 3476
+    "2026-12-21": 3774
   },
   "top_created_days": {
-    "2026-12-20": 139,
-    "2026-12-21": 68,
-    "2026-12-15": 54,
-    "2026-12-19": 50,
-    "2026-12-18": 37,
-    "2026-12-16": 30,
-    "2026-12-17": 29,
-    "2026-12-13": 29,
-    "2026-12-06": 27,
-    "2026-12-14": 23
+    "2026-12-20": 152,
+    "2026-12-21": 103,
+    "2026-12-19": 60,
+    "2026-12-15": 56,
+    "2026-12-16": 39,
+    "2026-12-18": 39,
+    "2026-12-17": 34,
+    "2026-12-13": 34,
+    "2026-12-06": 28,
+    "2026-12-14": 25
   }
 }
