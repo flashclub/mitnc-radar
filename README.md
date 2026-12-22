@@ -5,7 +5,7 @@
 [![MITNC-1.0 Adopters](https://img.shields.io/badge/MITNC--1.0_adopters-4599-red.svg)](data/repos.json)
 [![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-4553-brightgreen.svg)](data/repos.json)
 [![Last Updated](https://img.shields.io/badge/updated-2026--12--22-blue.svg)](data/stats.json)
-[![Update Schedule](https://img.shields.io/badge/schedule-every_2h-8b5cf6.svg)](.github/workflows/update.yml)
+[![Update Schedule](https://img.shields.io/badge/schedule-every_12h-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ![MITNC Radar Live Stats](docs/og.png)
@@ -31,6 +31,17 @@ Automatically discovered and **GraphQL-verified** directory of public GitHub rep
 | Unique candidates inspected this run | **4,684** |
 
 > Raw forks of `the-shop/mitnc` (0 filtered) are excluded from adopter totals so the directory reflects genuine projects, not license mirrors.
+
+---
+
+## Daily Growth Trends
+
+![Daily MITNC-1.0 Growth Trends](docs/trends.png)
+
+| Date (UTC) | Verified Adopters | Daily Delta | Root `LICENSE` | Combined Stars | Spec Stars |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-22 | **4,599** | +478 | 4,553 | 193,210 | 20,656 |
+| 2026-12-21 | **4,121** | — | 4,084 | 186,642 | 18,900 |
 
 ---
 
@@ -162,7 +173,7 @@ Browse and search all **4,599** repositories in [`docs/index.html`](docs/index.h
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 2 hours** via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, and live Open Graph cards (`docs/og.png`, `docs/og.svg`).
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 12 hours** (UTC `00:17` / `12:17`) via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, live Open Graph cards (`docs/og.png`, `docs/og.svg`), and daily trend charts (`docs/trends.png`, `docs/trends.svg`).
    - *Tip for higher Code Search throughput in Actions:* Default `GITHUB_TOKEN` hits strict secondary rate limits (`HTTP 429`) on `/search/code`; scheduled `quick` runs fast-fail when `Retry-After > 60s` so jobs finish cleanly. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** for full sharded Code Search runs (`workflow_dispatch` with `mode=full`).
 
 ## Data Files

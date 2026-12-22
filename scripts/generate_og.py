@@ -210,7 +210,7 @@ def render_og_png(stats: dict[str, Any], out_path: Path) -> None:
     )
 
     gen = str(stats.get("generated_at") or "").replace("T", " ").replace("Z", " UTC")
-    ts_text = f"UPDATED {gen[:16]} UTC  ·  EVERY 2H"
+    ts_text = f"UPDATED {gen[:16]} UTC  ·  EVERY 12H"
     tb = draw.textbbox((0, 0), ts_text, font=fonts["eyebrow"])
     draw.text(
         (cw - 56 * SCALE - (tb[2] - tb[0]), pill_y0 + 9 * SCALE),
@@ -379,7 +379,7 @@ def render_og_svg(stats: dict[str, Any], out_path: Path) -> None:
   <rect x="56" y="48" width="332" height="34" rx="17" fill="#ff5c5c" fill-opacity="0.14" stroke="#ff5c5c" stroke-opacity="0.5"/>
   <circle cx="75" cy="65" r="5" fill="#ff5c5c"/>
   <text x="89" y="70" fill="#ffa5a5" font-size="13" font-weight="700" font-family="ui-monospace, monospace">MITNC-1.0 · SOURCE-AVAILABLE TRACKER</text>
-  <text x="1144" y="70" text-anchor="end" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">UPDATED {gen} · EVERY 2H</text>
+  <text x="1144" y="70" text-anchor="end" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">UPDATED {gen} · EVERY 12H</text>
   <text x="56" y="142" fill="#f1f5f9" font-size="34" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar</text>
   <text x="52" y="294" fill="url(#numGrad)" font-size="146" font-weight="800" font-family="system-ui, sans-serif">{adopter_count}</text>
   <text x="56" y="346" fill="#eef1f7" font-size="24" font-weight="700" font-family="system-ui, sans-serif">Verified GitHub repos adopting MIT + NO CLAUDE</text>

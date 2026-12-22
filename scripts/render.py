@@ -15,6 +15,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from generate_og import generate_og  # noqa: E402
+from generate_trends import aggregate_daily_history, generate_trends  # noqa: E402
 DATA_DIR = ROOT / "data"
 DOCS_DIR = ROOT / "docs"
 REPOS_JSON = DATA_DIR / "repos.json"
@@ -83,7 +84,33 @@ def render_language_table(langs: list[dict[str, Any]], total: int, zh: bool = Fa
     return "\n".join(lines)
 
 
-def render_readme_en(payload: dict[str, Any]) -> str:
+def render_daily_history_table(history: list[dict[str, Any]], zh: bool = False) -> str:
+    days = aggregate_daily_history(history)
+    if not days:
+        return "_暂无按天历史数据。_" if zh else "_No daily snapshots yet._"
+    if zh:
+        header = (
+            "| 日期 (UTC) | 已核验采纳数 | 日增 | 根目录 `LICENSE` | 累计 Stars | 源协议 Stars |\n"
+            "| :--- | ---: | ---: | ---: | ---: | ---: |"
+        )
+    else:
+        header = (
+            "| Date (UTC) | Verified Adopters | Daily Delta | Root `LICENSE` | Combined Stars | Spec Stars |\n"
+            "| :--- | ---: | ---: | ---: | ---: | ---: |"
+        )
+    lines = [header]
+    for row in reversed(days[-30:]):
+        delta = row.get("delta_adopters")
+        delta_str = "—" if delta is None else (f"+{fmt_int(delta)}" if delta >= 0 else fmt_int(delta))
+        lines.append(
+            f"| {row['date']} | **{fmt_int(row.get('adopter_count') or 0)}** | {delta_str} | "
+            f"{fmt_int(row.get('confirmed_license_count') or 0)} | {fmt_int(row.get('adopter_total_stars') or 0)} | "
+            f"{fmt_int(row.get('spec_stars') or 0)} |"
+        )
+    return "\n".join(lines)
+
+
+def render_readme_en(payload: dict[str, Any], history: list[dict[str, Any]] | None = None) -> str:
     stats = payload["stats"]
     repos = payload["repos"]
     adopters = [r for r in repos if r["category"] == "adopter"]
@@ -112,7 +139,7 @@ def render_readme_en(payload: dict[str, Any]) -> str:
 [![MITNC-1.0 Adopters](https://img.shields.io/badge/MITNC--1.0_adopters-{adopter_count}-red.svg)](data/repos.json)
 [![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-{lic_count}-brightgreen.svg)](data/repos.json)
 [![Last Updated](https://img.shields.io/badge/updated-{gen_badge}-blue.svg)](data/stats.json)
-[![Update Schedule](https://img.shields.io/badge/schedule-every_2h-8b5cf6.svg)](.github/workflows/update.yml)
+[![Update Schedule](https://img.shields.io/badge/schedule-every_12h-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ![MITNC Radar Live Stats](docs/og.png)
@@ -138,6 +165,14 @@ Automatically discovered and **GraphQL-verified** directory of public GitHub rep
 | Unique candidates inspected this run | **{fmt_int(stats['candidate_count'])}** |
 
 > Raw forks of `the-shop/mitnc` ({fmt_int(stats['spec_fork_count'])} filtered) are excluded from adopter totals so the directory reflects genuine projects, not license mirrors.
+
+---
+
+## Daily Growth Trends
+
+![Daily MITNC-1.0 Growth Trends](docs/trends.png)
+
+{render_daily_history_table(history or [], zh=False)}
 
 ---
 
@@ -178,7 +213,7 @@ Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 2 hours** via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, and live Open Graph cards (`docs/og.png`, `docs/og.svg`).
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 12 hours** (UTC `00:17` / `12:17`) via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, live Open Graph cards (`docs/og.png`, `docs/og.svg`), and daily trend charts (`docs/trends.png`, `docs/trends.svg`).
    - *Tip for higher Code Search throughput in Actions:* Default `GITHUB_TOKEN` hits strict secondary rate limits (`HTTP 429`) on `/search/code`; scheduled `quick` runs fast-fail when `Retry-After > 60s` so jobs finish cleanly. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** for full sharded Code Search runs (`workflow_dispatch` with `mode=full`).
 
 ## Data Files
@@ -203,7 +238,7 @@ This repository's original scripts, templates, and documentation are licensed un
 """
 
 
-def render_readme_zh(payload: dict[str, Any]) -> str:
+def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | None = None) -> str:
     stats = payload["stats"]
     repos = payload["repos"]
     adopters = [r for r in repos if r["category"] == "adopter"]
@@ -232,7 +267,7 @@ def render_readme_zh(payload: dict[str, Any]) -> str:
 [![MITNC-1.0 采纳仓库](https://img.shields.io/badge/MITNC--1.0_仓库-{adopter_count}-red.svg)](data/repos.json)
 [![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-{lic_count}-brightgreen.svg)](data/repos.json)
 [![更新时间](https://img.shields.io/badge/更新时间-{gen_badge}-blue.svg)](data/stats.json)
-[![自动采集周期](https://img.shields.io/badge/自动采集-每2小时-8b5cf6.svg)](.github/workflows/update.yml)
+[![自动采集周期](https://img.shields.io/badge/自动采集-每12小时-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ![MITNC Radar Live Stats](docs/og.png)
@@ -258,6 +293,14 @@ def render_readme_zh(payload: dict[str, Any]) -> str:
 | 本轮检测的候选仓库总数 | **{fmt_int(stats['candidate_count'])}** |
 
 > 已自动过滤 `the-shop/mitnc` 的直接 Fork（共 {fmt_int(stats['spec_fork_count'])} 个），避免把协议镜像误计入采纳项目。
+
+---
+
+## 每日增长趋势
+
+![MITNC-1.0 每日增长趋势](docs/trends.png)
+
+{render_daily_history_table(history or [], zh=True)}
 
 ---
 
@@ -295,8 +338,8 @@ def render_readme_zh(payload: dict[str, Any]) -> str:
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 2 小时自动运行一次**，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html` 与实时 OG 图（`docs/og.png`、`docs/og.svg`）。
-   - *提升 Actions 覆盖率提示：* GitHub 默认的 `GITHUB_TOKEN` 无权调用 `/search/code`。如需在云端 Actions 启用完整分片 Code Search，只需在仓库 Secrets 中添加只读 PAT **`MITNC_GH_TOKEN`**；未配置时会自动回退到 Repository Search + 存量全量 GraphQL 复核。
+   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及按天动态趋势图（`docs/trends.png`、`docs/trends.svg`）。
+   - *提升 Actions 搜索吞吐提示：* GitHub 默认的 `GITHUB_TOKEN` 在 `/search/code` 上会触发较严格的二级限流（`HTTP 429`）；定时 `quick` 任务会在 `Retry-After > 60s` 时快速跳过以防超时。如需全量分片 Code Search，可在仓库 Secrets 添加只读 PAT **`MITNC_GH_TOKEN`** 并手动触发 `mode=full`。
 
 ## 本地运行
 
@@ -372,7 +415,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     og_desc = html.escape(
         f"{adopter_fmt} verified GitHub repositories adopting MITNC-1.0 ({lic_fmt} root LICENSE verified, "
         f"{stars_fmt} combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. "
-        f"Auto-updated every 2 hours."
+        f"Auto-updated every 12 hours."
     )
     og_url = f"https://flashclub.github.io/mitnc-radar/og.png?v={og_ver}"
 
@@ -384,7 +427,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
   <title>{og_title}</title>
   <meta name="description" content="{og_desc}" />
   <link rel="canonical" href="https://flashclub.github.io/mitnc-radar/" />
-  <!-- Open Graph (auto-updated every 2 hours) -->
+  <!-- Open Graph (auto-updated every 12 hours) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MITNC Radar" />
   <meta property="og:title" content="{og_title}" />
@@ -498,7 +541,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
   <div class="wrap">
     <header class="hero">
       <div class="hero-main">
-        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · Updated every 2h</div>
+        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · Updated every 12h</div>
         <h1>MITNC Radar</h1>
         <p class="subtitle">
           Auto-discovered, GraphQL-verified directory of GitHub repositories adopting the <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> license: MIT-style permissive terms for everyone except Anthropic, PBC.
@@ -605,7 +648,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     </div>
 
     <footer class="footer">
-      <div>Updated every 2h via GitHub Actions · Last run: <code>{gen}</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
+      <div>Updated every 12h via GitHub Actions · Last run: <code>{gen}</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
       <div>Original code &amp; index licensed under <a href="https://github.com/flashclub/mitnc-radar/blob/main/LICENSE">MITNC-1.0</a></div>
     </footer>
   </div>
@@ -732,11 +775,12 @@ def main() -> int:
     history = json.loads(HISTORY_JSON.read_text(encoding="utf-8")) if HISTORY_JSON.exists() else []
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
-    (ROOT / "README.md").write_text(render_readme_en(payload), encoding="utf-8")
-    (ROOT / "README.zh-CN.md").write_text(render_readme_zh(payload), encoding="utf-8")
+    (ROOT / "README.md").write_text(render_readme_en(payload, history), encoding="utf-8")
+    (ROOT / "README.zh-CN.md").write_text(render_readme_zh(payload, history), encoding="utf-8")
     (DOCS_DIR / "index.html").write_text(render_html(payload, history), encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     png_path, svg_path = generate_og(payload["stats"])
+    trends_png, trends_svg = generate_trends(history, payload["stats"])
     # Clean up redundant data copies inside docs/ to keep git history compact
     for name in ("repos.json", "repos.csv", "stats.json", "history.json"):
         stale = DOCS_DIR / name
@@ -745,7 +789,8 @@ def main() -> int:
 
     print(
         f"Rendered README.md, README.zh-CN.md, docs/index.html, {png_path.name} ({png_path.stat().st_size:,} B), "
-        f"and {svg_path.name} ({payload['stats']['adopter_count']} verified adopters)."
+        f"{svg_path.name}, {trends_png.name} ({trends_png.stat().st_size:,} B), and {trends_svg.name} "
+        f"({payload['stats']['adopter_count']} verified adopters)."
     )
     return 0
 

@@ -2,8 +2,8 @@ name: Update MITNC-1.0 Index
 
 on:
   schedule:
-    # Run every 2 hours (UTC)
-    - cron: "17 */2 * * *"
+    # Run every 12 hours (UTC 00:17 / 12:17)
+    - cron: "17 */12 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -21,7 +21,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

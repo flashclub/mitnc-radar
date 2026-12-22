@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import collect  # noqa: E402
+import generate_trends  # noqa: E402
 import render  # noqa: E402
 
 
@@ -238,6 +239,19 @@ Permission is hereby granted, free of charge, to any person obtaining a copy...
         slept = client._sleep_for_rate_limit({"Retry-After": "732"}, is_code_search=True, abort_if_retry_gt=60.0)
         self.assertFalse(slept)
 
+    def test_aggregate_daily_history(self) -> None:
+        rows = [
+            {"date": "2026-12-21", "timestamp": "2026-12-21T06:50:00Z", "adopter_count": 3476, "confirmed_license_count": 3448, "spec_stars": 15234},
+            {"date": "2026-12-21", "timestamp": "2026-12-21T17:57:00Z", "adopter_count": 4121, "confirmed_license_count": 4084, "spec_stars": 18900},
+            {"date": "2026-12-22", "timestamp": "2026-12-22T08:59:00Z", "adopter_count": 4599, "confirmed_license_count": 4553, "spec_stars": 20656},
+        ]
+        days = generate_trends.aggregate_daily_history(rows)
+        self.assertEqual(len(days), 2)
+        self.assertEqual(days[0]["adopter_count"], 4121)
+        self.assertIsNone(days[0]["delta_adopters"])
+        self.assertEqual(days[1]["delta_adopters"], 478)
+        self.assertEqual(days[1]["delta_spec_stars"], 1756)
+
 
 class TestDatasetIntegrity(unittest.TestCase):
     def test_repos_json_consistent(self) -> None:
@@ -277,6 +291,15 @@ class TestDatasetIntegrity(unittest.TestCase):
         w = int.from_bytes(raw[16:20], "big")
         h = int.from_bytes(raw[20:24], "big")
         self.assertEqual((w, h), (1200, 630))
+        trends_png = ROOT / "docs" / "trends.png"
+        self.assertTrue(trends_png.exists())
+        self.assertGreater(trends_png.stat().st_size, 10_000)
+        traw = trends_png.read_bytes()
+        self.assertEqual(traw[:8], b"\x89PNG\r\n\x1a\n")
+        tw = int.from_bytes(traw[16:20], "big")
+        th = int.from_bytes(traw[20:24], "big")
+        self.assertEqual((tw, th), (1200, 460))
+        self.assertTrue((ROOT / "docs" / "trends.svg").exists())
 
 
 if __name__ == "__main__":
