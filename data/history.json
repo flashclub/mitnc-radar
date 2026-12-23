@@ -64,5 +64,16 @@
     "confirmed_subdir_count": 18,
     "confirmed_metadata_count": 31,
     "adopter_total_stars": 225901
+  },
+  {
+    "timestamp": "2026-12-23T06:11:00Z",
+    "date": "2026-12-23",
+    "spec_stars": 22453,
+    "total_verified": 5259,
+    "adopter_count": 5252,
+    "confirmed_license_count": 5201,
+    "confirmed_subdir_count": 18,
+    "confirmed_metadata_count": 33,
+    "adopter_total_stars": 227912
   }
 ]
