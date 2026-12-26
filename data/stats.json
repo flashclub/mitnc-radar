@@ -1,74 +1,74 @@
 {
-  "generated_at": "2026-12-26T06:08:27Z",
+  "generated_at": "2026-12-26T17:43:57Z",
   "spec_repo": "the-shop/mitnc",
-  "spec_stars": 24830,
-  "spec_forks": 699,
-  "candidate_count": 6332,
-  "total_verified": 6250,
-  "adopter_count": 6243,
+  "spec_stars": 25110,
+  "spec_forks": 716,
+  "candidate_count": 6488,
+  "total_verified": 6401,
+  "adopter_count": 6394,
   "ecosystem_count": 6,
   "spec_fork_count": 0,
-  "confirmed_license_count": 6128,
+  "confirmed_license_count": 6267,
   "confirmed_subdir_count": 18,
-  "confirmed_metadata_count": 97,
-  "adopter_total_stars": 235690,
+  "confirmed_metadata_count": 109,
+  "adopter_total_stars": 237476,
   "adopter_archived_count": 26,
-  "cites_spdx_ref_count": 5946,
-  "new_adopters_this_run": 157,
+  "cites_spdx_ref_count": 6082,
+  "new_adopters_this_run": 180,
   "token_source": "GITHUB_TOKEN",
   "code_search_used": false,
   "top_languages": [
     {
       "language": "Python",
-      "count": 1760
+      "count": 1777
     },
     {
       "language": "JavaScript",
-      "count": 907
+      "count": 938
     },
     {
       "language": "TypeScript",
-      "count": 739
+      "count": 769
     },
     {
       "language": "Rust",
-      "count": 443
+      "count": 459
     },
     {
       "language": "Go",
-      "count": 285
+      "count": 293
     },
     {
       "language": "HTML",
-      "count": 268
+      "count": 276
     },
     {
       "language": "C++",
-      "count": 210
+      "count": 215
     },
     {
       "language": "C#",
-      "count": 166
+      "count": 165
     },
     {
       "language": "Swift",
-      "count": 155
+      "count": 162
     },
     {
       "language": "Java",
-      "count": 142
+      "count": 146
     },
     {
       "language": "Kotlin",
-      "count": 130
+      "count": 138
     },
     {
       "language": "Shell",
-      "count": 111
+      "count": 116
     },
     {
       "language": "C",
-      "count": 99
+      "count": 101
     },
     {
       "language": "Jupyter Notebook",
@@ -76,73 +76,73 @@
     },
     {
       "language": "Dart",
-      "count": 39
+      "count": 41
     }
   ],
   "variants": [
     {
       "variant": "MITNC-1.0 (Standard)",
-      "count": 5444
+      "count": 5570
     },
     {
       "variant": "MITNC-1.0 (Modified)",
-      "count": 443
+      "count": 448
     },
     {
       "variant": "MITNC-1.0 + Dual/Upstream",
-      "count": 122
+      "count": 124
     },
     {
       "variant": "MITNC-1.0 (Reference/Summary)",
-      "count": 98
+      "count": 105
     },
     {
       "variant": "MITNC-1.0 (README.md)",
-      "count": 84
+      "count": 93
     },
     {
       "variant": "MITNC-1.0 (Custom Filename)",
-      "count": 21
+      "count": 20
     },
     {
       "variant": "MITNC-1.0 (Subdir/Package)",
       "count": 18
     },
     {
+      "variant": "MITNC-1.0 (Badge/Link in LICENSE)",
+      "count": 6
+    },
+    {
       "variant": "MITNC-1.0 (Badge/Link in LICENSE.md)",
       "count": 5
     },
     {
-      "variant": "MITNC-1.0 (Badge/Link in LICENSE)",
-      "count": 5
-    },
-    {
       "variant": "MITNC-1.0 (pyproject.toml)",
-      "count": 2
+      "count": 3
     },
     {
       "variant": "MITNC-1.0 (package.json)",
-      "count": 1
+      "count": 2
     }
   ],
   "by_first_seen_day": {
-    "2026-12-21": 3975,
-    "2026-12-22": 922,
+    "2026-12-21": 3959,
+    "2026-12-22": 920,
     "2026-12-23": 476,
-    "2026-12-24": 358,
-    "2026-12-25": 356,
-    "2026-12-26": 156
+    "2026-12-24": 357,
+    "2026-12-25": 350,
+    "2026-12-26": 332
   },
   "top_created_days": {
-    "2026-12-21": 275,
-    "2026-12-20": 216,
+    "2026-12-21": 277,
+    "2026-12-20": 213,
     "2026-12-22": 213,
-    "2026-12-23": 167,
-    "2026-12-24": 159,
-    "2026-12-25": 111,
-    "2026-12-19": 85,
-    "2026-12-18": 82,
-    "2026-12-16": 65,
-    "2026-12-17": 61
+    "2026-12-23": 168,
+    "2026-12-24": 163,
+    "2026-12-25": 117,
+    "2026-12-26": 104,
+    "2026-12-19": 87,
+    "2026-12-18": 85,
+    "2026-12-16": 65
   }
 }
