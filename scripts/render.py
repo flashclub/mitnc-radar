@@ -381,7 +381,7 @@ def build_sparkline_svg(history: list[dict[str, Any]]) -> str:
         coords.append(f"{x:.1f},{y:.1f}")
     poly = " ".join(coords)
     return (
-        f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" class="spark" aria-label="Adoption trend">'
+        f'<svg viewBox="0 0 {w} {h}" style="width:100%;max-width:{w}px;height:{h}px" class="spark" aria-label="Adoption trend">'
         f'<polyline fill="none" stroke="#ff5c5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="{poly}" />'
         f"</svg>"
     )
@@ -525,9 +525,10 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .stat-label {{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }}
     .stat-val {{ font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
     .stat-sub {{ font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }}
-    .controls {{ display: grid; grid-template-columns: 2fr repeat(5, minmax(120px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
-    @media (max-width: 900px) {{ .controls {{ grid-template-columns: 1fr 1fr; }} .controls input {{ grid-column: 1 / -1; }} }}
-    input, select {{ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px; outline: none; }}
+    .controls {{ display: grid; grid-template-columns: minmax(210px, 1.8fr) repeat(5, minmax(0, 1fr)); gap: 8px; margin: 20px 0 14px; }}
+    @media (max-width: 980px) {{ .controls {{ grid-template-columns: repeat(3, 1fr); }} .controls input {{ grid-column: 1 / -1; }} }}
+    @media (max-width: 600px) {{ .controls {{ grid-template-columns: 1fr 1fr; }} }}
+    input, select {{ width: 100%; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; outline: none; }}
     input:focus, select:focus {{ border-color: var(--accent); }}
     .meta-bar {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 13px; color: var(--muted); }}
     .table-wrap {{ background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; }}
@@ -616,17 +617,17 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       <select id="cat">
         <option value="adopter">Adopters only</option>
         <option value="all">All categories</option>
-        <option value="ecosystem">Ecosystem / trackers</option>
+        <option value="ecosystem">Ecosystem</option>
         <option value="spec">Canonical spec</option>
       </select>
       <select id="lv">
-        <option value="all">All versions (1.0 + 1.1)</option>
-        <option value="1.1">MITNC-1.1 (No Capture)</option>
-        <option value="1.0">MITNC-1.0 (NO CLAUDE)</option>
+        <option value="all">All versions</option>
+        <option value="1.1">MITNC-1.1</option>
+        <option value="1.0">MITNC-1.0</option>
       </select>
       <select id="ver">
-        <option value="all">All verification levels</option>
-        <option value="confirmed_license">Root LICENSE verified</option>
+        <option value="all">All checks</option>
+        <option value="confirmed_license">Root LICENSE</option>
         <option value="confirmed_subdir">Subdir LICENSE</option>
         <option value="confirmed_metadata">Metadata / badge</option>
       </select>
@@ -635,16 +636,16 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         {"".join(f'<option value="{html.escape(l)}">{html.escape(l)}</option>' for l in lang_options)}
       </select>
       <select id="sort">
-        <option value="stars">Sort: Stars (high → low)</option>
-        <option value="created">Sort: Newly created</option>
-        <option value="pushed">Sort: Recently pushed</option>
-        <option value="first_seen">Sort: First indexed</option>
+        <option value="stars">Sort: Stars</option>
+        <option value="created">Sort: Created</option>
+        <option value="pushed">Sort: Updated</option>
+        <option value="first_seen">Sort: Indexed</option>
       </select>
     </section>
 
     <div class="meta-bar">
       <div id="count-label">Loading…</div>
-      <div>Note: Because it excludes a specific entity, MITNC-1.0 is source-available (not OSI Open Source).</div>
+      <div>Note: Because it excludes specific parties/conduct, MITNC is source-available (not OSI Open Source).</div>
     </div>
 
     <div class="table-wrap">
