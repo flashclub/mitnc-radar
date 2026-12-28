@@ -320,15 +320,21 @@ class TestDatasetIntegrity(unittest.TestCase):
         w = int.from_bytes(raw[16:20], "big")
         h = int.from_bytes(raw[20:24], "big")
         self.assertEqual((w, h), (1200, 630))
-        trends_png = ROOT / "docs" / "trends.png"
-        self.assertTrue(trends_png.exists())
-        self.assertGreater(trends_png.stat().st_size, 10_000)
-        traw = trends_png.read_bytes()
-        self.assertEqual(traw[:8], b"\x89PNG\r\n\x1a\n")
-        tw = int.from_bytes(traw[16:20], "big")
-        th = int.from_bytes(traw[20:24], "big")
-        self.assertEqual((tw, th), (1200, 460))
-        self.assertTrue((ROOT / "docs" / "trends.svg").exists())
+        for fname, expected_dims in (
+            ("trends-adopters.png", (1200, 460)),
+            ("trends-spec.png", (1200, 460)),
+            ("trends.png", (1200, 860)),
+        ):
+            tpath = ROOT / "docs" / fname
+            self.assertTrue(tpath.exists(), f"Missing {fname}")
+            self.assertGreater(tpath.stat().st_size, 10_000)
+            traw = tpath.read_bytes()
+            self.assertEqual(traw[:8], b"\x89PNG\r\n\x1a\n")
+            tw = int.from_bytes(traw[16:20], "big")
+            th = int.from_bytes(traw[20:24], "big")
+            self.assertEqual((tw, th), expected_dims, f"Bad dims for {fname}")
+        for sname in ("trends-adopters.svg", "trends-spec.svg", "trends.svg"):
+            self.assertTrue((ROOT / "docs" / sname).exists(), f"Missing {sname}")
 
 
 if __name__ == "__main__":

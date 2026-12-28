@@ -39,7 +39,15 @@
 
 ## 每日增长趋势
 
-![MITNC-1.0 每日增长趋势](docs/trends.png)
+### 已核验采纳仓库（`MITNC-1.0` + `MITNC-1.1`）
+
+![MITNC 已核验采纳趋势](docs/trends-adopters.png)
+
+> \* **2026-12-28 跃升（`+3,036`）：** 黄色虚线段标注本次统计口径扩展——新增 **`MITNC-1.1`**（`+1,351`）并执行全量分片 **Code Search 历史回填**，并非单日自然暴增。
+
+### 源协议仓库 Stars（`the-shop/mitnc`）
+
+![the-shop/mitnc Stars 趋势](docs/trends-spec.png)
 
 | 日期 (UTC) | 已核验采纳数 | 日增 | 根目录 `LICENSE` | 累计 Stars | 源协议 Stars |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -54,7 +62,7 @@
 
 ---
 
-## Stars 排行 Top 50（已核验采纳 `MITNC-1.0`）
+## Stars 排行 Top 50（已核验采纳 `MITNC-1.0` & `MITNC-1.1`）
 
 完整 **9,706** 个仓库可在 [`docs/index.html`](docs/index.html)、[`data/repos.json`](data/repos.json) 或 [`data/repos.csv`](data/repos.csv) 中检索与下载。
 
@@ -181,7 +189,7 @@
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及按天动态趋势图（`docs/trends.png`、`docs/trends.svg`）。
+   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及独立全宽趋势图（`docs/trends-adopters.png`、`docs/trends-spec.png`、`docs/trends.png` 及 SVG 版）。
    - *提升 Actions 搜索吞吐提示：* GitHub 默认的 `GITHUB_TOKEN` 在 `/search/code` 上会触发较严格的二级限流（`HTTP 429`）；定时 `quick` 任务会在 `Retry-After > 60s` 时快速跳过以防超时。如需全量分片 Code Search，可在仓库 Secrets 添加只读 PAT **`MITNC_GH_TOKEN`** 并手动触发 `mode=full`。
 
 ## 本地运行

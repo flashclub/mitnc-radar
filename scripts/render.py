@@ -15,7 +15,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from generate_og import generate_og  # noqa: E402
-from generate_trends import aggregate_daily_history, generate_trends  # noqa: E402
+from generate_trends import aggregate_daily_history, generate_trends, get_annotation_events  # noqa: E402
 DATA_DIR = ROOT / "data"
 DOCS_DIR = ROOT / "docs"
 REPOS_JSON = DATA_DIR / "repos.json"
@@ -177,13 +177,21 @@ Automatically discovered and **GraphQL-verified** directory of public GitHub rep
 
 ## Daily Growth Trends
 
-![Daily MITNC-1.0 Growth Trends](docs/trends.png)
+### Verified Adopters (`MITNC-1.0` + `MITNC-1.1`)
+
+![MITNC Verified Adopters Trend](docs/trends-adopters.png)
+
+> \\* **2026-12-28 jump (`+3,036`):** Dashed amber segment marks a collection scope expansion — adding **`MITNC-1.1`** (`+1,351`) and running a full sharded **Code Search backfill** — not an organic single-day surge.
+
+### Canonical Spec Stars (`the-shop/mitnc`)
+
+![Canonical Spec Stars Trend](docs/trends-spec.png)
 
 {render_daily_history_table(history or [], zh=False)}
 
 ---
 
-## Top 50 Verified `MITNC-1.0` Adopters (by Stars)
+## Top 50 Verified `MITNC` Adopters (`1.0` & `1.1`, by Stars)
 
 Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.html`](docs/index.html), [`data/repos.json`](data/repos.json), or [`data/repos.csv`](data/repos.csv).
 
@@ -220,7 +228,7 @@ Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 12 hours** (UTC `00:17` / `12:17`) via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, live Open Graph cards (`docs/og.png`, `docs/og.svg`), and daily trend charts (`docs/trends.png`, `docs/trends.svg`).
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 12 hours** (UTC `00:17` / `12:17`) via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, live Open Graph cards (`docs/og.png`, `docs/og.svg`), and daily trend charts (`docs/trends-adopters.png`, `docs/trends-spec.png`, `docs/trends.png`, and SVG versions).
    - *Tip for higher Code Search throughput in Actions:* Default `GITHUB_TOKEN` hits strict secondary rate limits (`HTTP 429`) on `/search/code`; scheduled `quick` runs fast-fail when `Retry-After > 60s` so jobs finish cleanly. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** for full sharded Code Search runs (`workflow_dispatch` with `mode=full`).
 
 ## Data Files
@@ -310,13 +318,21 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
 
 ## 每日增长趋势
 
-![MITNC-1.0 每日增长趋势](docs/trends.png)
+### 已核验采纳仓库（`MITNC-1.0` + `MITNC-1.1`）
+
+![MITNC 已核验采纳趋势](docs/trends-adopters.png)
+
+> \\* **2026-12-28 跃升（`+3,036`）：** 黄色虚线段标注本次统计口径扩展——新增 **`MITNC-1.1`**（`+1,351`）并执行全量分片 **Code Search 历史回填**，并非单日自然暴增。
+
+### 源协议仓库 Stars（`the-shop/mitnc`）
+
+![the-shop/mitnc Stars 趋势](docs/trends-spec.png)
 
 {render_daily_history_table(history or [], zh=True)}
 
 ---
 
-## Stars 排行 Top 50（已核验采纳 `MITNC-1.0`）
+## Stars 排行 Top 50（已核验采纳 `MITNC-1.0` & `MITNC-1.1`）
 
 完整 **{fmt_int(adopter_count)}** 个仓库可在 [`docs/index.html`](docs/index.html)、[`data/repos.json`](data/repos.json) 或 [`data/repos.csv`](data/repos.csv) 中检索与下载。
 
@@ -350,7 +366,7 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及按天动态趋势图（`docs/trends.png`、`docs/trends.svg`）。
+   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及独立全宽趋势图（`docs/trends-adopters.png`、`docs/trends-spec.png`、`docs/trends.png` 及 SVG 版）。
    - *提升 Actions 搜索吞吐提示：* GitHub 默认的 `GITHUB_TOKEN` 在 `/search/code` 上会触发较严格的二级限流（`HTTP 429`）；定时 `quick` 任务会在 `Retry-After > 60s` 时快速跳过以防超时。如需全量分片 Code Search，可在仓库 Secrets 添加只读 PAT **`MITNC_GH_TOKEN`** 并手动触发 `mode=full`。
 
 ## 本地运行
@@ -417,6 +433,25 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     ]
     lang_options = [item["language"] for item in (stats.get("top_languages") or [])]
     embedded_json = json.dumps(slim_repos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    daily_days = aggregate_daily_history(history)
+    slim_days = [
+        {
+            "d": str(r.get("date") or ""),
+            "a": int(r.get("adopter_count") or 0),
+            "l": int(r.get("confirmed_license_count") or 0),
+            "s": int(r.get("spec_stars") or 0),
+            "ts": int(r.get("adopter_total_stars") or 0),
+            "v10": r.get("v1_0_count"),
+            "v11": r.get("v1_1_count"),
+            "da": r.get("delta_adopters"),
+            "dl": r.get("delta_confirmed_license"),
+            "ds": r.get("delta_spec_stars"),
+            "ev": (get_annotation_events().get(str(r.get("date") or "")) or {}).get("detail"),
+            "evs": (get_annotation_events().get(str(r.get("date") or "")) or {}).get("short"),
+        }
+        for r in daily_days
+    ]
+    embedded_days_json = json.dumps(slim_days, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     spark_svg = build_sparkline_svg(history)
     gen = html.escape(stats["generated_at"])
     gen_display = html.escape(stats["generated_at"].replace("T", " ").replace("Z", " UTC"))
@@ -553,6 +588,44 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .pager {{ display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 18px; }}
     .footer {{ margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }}
     .spark {{ margin-top: 6px; display: block; }}
+    .charts-section {{ display: flex; flex-direction: column; gap: 16px; margin: 22px 0 26px; }}
+    .chart-card {{ background: var(--bg-elev); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px 16px; position: relative; }}
+    .chart-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }}
+    .chart-kicker {{ font-size: 11px; color: var(--muted); font-family: var(--mono); letter-spacing: 0.04em; text-transform: uppercase; }}
+    .chart-title-row {{ display: flex; align-items: center; gap: 10px; margin-top: 2px; flex-wrap: wrap; }}
+    .chart-headline {{ font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
+    .chart-delta {{ font-size: 11px; font-family: var(--mono); font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--green-soft); color: var(--green); border: 1px solid rgba(61, 220, 151, 0.35); }}
+    .chart-legend {{ display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); align-items: center; }}
+    .chart-legend span {{ display: inline-flex; align-items: center; gap: 6px; }}
+    .chart-legend i {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; }}
+    .chart-stage {{ position: relative; width: 100%; height: 270px; }}
+    .chart-stage svg {{ width: 100%; height: 100%; display: block; overflow: visible; touch-action: pan-y; }}
+    .chart-tooltip {{
+      position: absolute;
+      top: 10px;
+      left: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      background: rgba(12, 16, 24, 0.96);
+      border: 1px solid #3c4661;
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 196px;
+      max-width: 270px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 10;
+      font-size: 12px;
+    }}
+    .chart-tooltip.show {{ opacity: 1; }}
+    .tt-date {{ font-family: var(--mono); font-weight: 700; color: var(--text); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }}
+    .tt-row {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; font-variant-numeric: tabular-nums; }}
+    .tt-lbl {{ color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }}
+    .tt-lbl i {{ display: inline-block; width: 8px; height: 8px; border-radius: 50%; }}
+    .tt-val {{ font-family: var(--mono); font-weight: 700; color: var(--text); }}
+    .tt-event {{ margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(251, 191, 36, 0.3); color: #fde68a; font-size: 11px; line-height: 1.4; }}
+    .chart-note {{ margin-top: 8px; font-size: 11.5px; color: var(--muted); font-family: var(--mono); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }}
+    .chart-note strong {{ color: #fbbf24; font-weight: 600; }}
   </style>
 </head>
 <body>
@@ -609,6 +682,55 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         <div class="stat-label">Last Verified (UTC)</div>
         <div class="stat-val" style="font-size:17px; margin-top:4px;">{gen_display}</div>
         {spark_svg}
+      </div>
+    </section>
+
+    <section class="charts-section" aria-label="Daily growth trends">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-kicker">Verified Adopters · Daily Snapshot (UTC)</div>
+            <div class="chart-title-row">
+              <span class="chart-headline" id="adopters-headline">{adopter_fmt}</span>
+              <span class="chart-delta" id="adopters-delta">Hover to inspect</span>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i style="background:#ff5c5c"></i>Total Verified</span>
+            <span><i style="background:#3ddc97"></i>Root LICENSE</span>
+            <span style="color:#fbbf24"><i style="background:#fbbf24"></i>Scope jump</span>
+          </div>
+        </div>
+        <div class="chart-stage" id="chart-adopters-wrap">
+          <div class="chart-tooltip" id="tt-adopters"></div>
+        </div>
+        <div class="chart-note">
+          <span><strong>*2026-12-28 dashed jump:</strong> added MITNC-1.1 (+1,351) &amp; sharded Code Search backfill (not a single-day organic surge).</span>
+          <span>Hover chart for exact daily breakdown</span>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-kicker">Canonical Spec Stars · the-shop/mitnc (UTC)</div>
+            <div class="chart-title-row">
+              <span class="chart-headline" id="spec-headline">{fmt_int(stats['spec_stars'])}</span>
+              <span class="chart-delta" id="spec-delta">Hover to inspect</span>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i style="background:#fbbf24"></i>Spec Stars</span>
+          </div>
+        </div>
+        <div class="chart-stage" id="chart-spec-wrap">
+          <div class="chart-tooltip" id="tt-spec"></div>
+        </div>
+        <div class="chart-note">
+          <span>Tracks community momentum on the upstream specification repository.</span>
+          <a href="./trends-adopters.png" target="_blank" rel="noopener">PNG: Adopters</a>
+          <a href="./trends-spec.png" target="_blank" rel="noopener">PNG: Spec Stars</a>
+        </div>
       </div>
     </section>
 
@@ -678,6 +800,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
 
   <script>
     const DATA = {embedded_json};
+    const DAYS = {embedded_days_json};
     const PAGE_SIZE = 50;
     let page = 1;
 
@@ -787,6 +910,265 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       }}
       requestAnimationFrame(step);
     }})();
+    function fmtSigned(n) {{
+      if (n === null || n === undefined) return "baseline";
+      return (n >= 0 ? "+" : "") + Number(n).toLocaleString();
+    }}
+
+    function niceBounds(vals, headroomFrac) {{
+      const lo = Math.min(...vals);
+      const hi = Math.max(...vals);
+      if (lo === hi) {{
+        const p = Math.max(Math.round(hi * 0.12), 10);
+        return [Math.max(0, lo - p), hi + p];
+      }}
+      const span = hi - lo;
+      const rawLo = Math.max(0, lo - Math.max(span * 0.18, 10));
+      const rawHi = hi + Math.max(span * (headroomFrac || 0.24), 10);
+      const unit = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(rawHi - rawLo, 1))) - 1));
+      const nLo = Math.floor(rawLo / unit) * unit;
+      const nHi = Math.ceil(rawHi / unit) * unit;
+      return [nLo, nHi > nLo ? nHi : nLo + Math.max(unit, 10)];
+    }}
+
+    function fmtK(v) {{
+      return v >= 1000 ? (v < 100000 ? (v / 1000).toFixed(1) + "k" : Math.round(v / 1000) + "k") : String(v);
+    }}
+
+    function renderInteractiveChart(cfg) {{
+      const wrap = document.getElementById(cfg.wrapId);
+      const tt = document.getElementById(cfg.tooltipId);
+      const deltaEl = document.getElementById(cfg.deltaId);
+      if (!wrap || !DAYS.length) return;
+
+      const latest = DAYS[DAYS.length - 1];
+      const latestDelta = latest[cfg.series[0].deltaKey];
+      if (deltaEl) {{
+        deltaEl.textContent = latestDelta !== null && latestDelta !== undefined
+          ? `${{fmtSigned(latestDelta)}} vs prev day`
+          : "Day 1 baseline";
+      }}
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const W = 1040, H = 260;
+      const padL = 56, padR = 26, padT = 26, padB = 34;
+      const pw = W - padL - padR;
+      const ph = H - padT - padB;
+      const allVals = [];
+      cfg.series.forEach((s) => DAYS.forEach((d) => allVals.push(Number(d[s.key] || 0))));
+      const hasEvents = cfg.annotate && DAYS.some((d) => Boolean(d.ev));
+      const [yLo, yHi] = niceBounds(allVals, hasEvents ? 0.30 : 0.22);
+      const ySpan = Math.max(yHi - yLo, 1);
+      const n = DAYS.length;
+      const padX = n > 1 ? Math.min(34, pw / Math.max(n * 2, 4)) : 0;
+      const xPos = (i) => (n === 1 ? padL + pw / 2 : padL + padX + (i / (n - 1)) * (pw - 2 * padX));
+      const yPos = (v) => padT + ph - ((v - yLo) / ySpan) * ph;
+
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${{W}} ${{H}}`);
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.style.width = "100%";
+      svg.style.height = "100%";
+
+      const mk = (tag, attrs) => {{
+        const el = document.createElementNS(svgNS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }};
+
+      for (let i = 0; i <= 4; i++) {{
+        const frac = i / 4;
+        const yy = padT + ph - frac * ph;
+        const val = Math.round(yLo + frac * ySpan);
+        svg.appendChild(mk("line", {{ x1: padL, y1: yy, x2: padL + pw, y2: yy, stroke: "#252c3f", "stroke-width": 1 }}));
+        const txt = mk("text", {{ x: padL - 10, y: yy + 4, "text-anchor": "end", fill: "#7d8aa4", "font-size": 11, "font-family": "ui-monospace, monospace" }});
+        txt.textContent = fmtK(val);
+        svg.appendChild(txt);
+      }}
+
+      const eventIndices = [];
+      if (hasEvents) {{
+        DAYS.forEach((d, i) => {{
+          if (!d.ev) return;
+          eventIndices.push(i);
+          const ex = xPos(i);
+          if (i > 0) {{
+            const prevX = xPos(i - 1);
+            svg.appendChild(mk("rect", {{ x: prevX, y: padT, width: ex - prevX, height: ph, fill: "#fb923c", "fill-opacity": 0.09 }}));
+          }}
+          svg.appendChild(mk("line", {{ x1: ex, y1: padT, x2: ex, y2: padT + ph, stroke: "#fbbf24", "stroke-opacity": 0.65, "stroke-width": 1.3, "stroke-dasharray": "5,4" }}));
+        }});
+      }}
+
+      const primary = cfg.series[0];
+      const drawnSeries = [...cfg.series].reverse();
+      drawnSeries.forEach((s) => {{
+        const pts = DAYS.map((d, i) => [xPos(i), yPos(Number(d[s.key] || 0)), Number(d[s.key] || 0)]);
+        if (s.area && pts.length >= 2) {{
+          const polyPts = [
+            `${{pts[0][0].toFixed(1)}},${{(padT + ph).toFixed(1)}}`,
+            ...pts.map((p) => `${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`),
+            `${{pts[pts.length - 1][0].toFixed(1)}},${{(padT + ph).toFixed(1)}}`,
+          ].join(" ");
+          svg.appendChild(mk("polygon", {{ points: polyPts, fill: s.color, "fill-opacity": 0.14 }}));
+        }}
+        for (let i = 0; i < pts.length - 1; i++) {{
+          const segDashed = hasEvents && s.key === primary.key && eventIndices.includes(i + 1);
+          svg.appendChild(mk("line", {{
+            x1: pts[i][0].toFixed(1),
+            y1: pts[i][1].toFixed(1),
+            x2: pts[i + 1][0].toFixed(1),
+            y2: pts[i + 1][1].toFixed(1),
+            stroke: segDashed ? "#fbbf24" : s.color,
+            "stroke-width": 2.6,
+            "stroke-dasharray": segDashed ? "7,5" : "none",
+          }}));
+        }}
+        pts.forEach((p, i) => {{
+          const isEv = s.key === primary.key && eventIndices.includes(i);
+          svg.appendChild(mk("circle", {{
+            cx: p[0].toFixed(1),
+            cy: p[1].toFixed(1),
+            r: isEv ? 5.6 : 4,
+            fill: isEv ? "#fbbf24" : s.color,
+            stroke: "#12161f",
+            "stroke-width": 1.6,
+          }}));
+          if (s.key === primary.key && (n <= 12 || i === 0 || i === n - 1 || isEv)) {{
+            const vt = mk("text", {{
+              x: p[0].toFixed(1),
+              y: Math.max(padT + 10, p[1] - 11).toFixed(1),
+              "text-anchor": "middle",
+              fill: isEv ? "#fef3c7" : "#eef1f7",
+              "font-size": 11,
+              "font-weight": 700,
+              "font-family": "ui-monospace, monospace",
+            }});
+            vt.textContent = p[2].toLocaleString();
+            svg.appendChild(vt);
+          }}
+        }});
+      }});
+
+      if (hasEvents) {{
+        eventIndices.forEach((i) => {{
+          const ex = xPos(i);
+          const ey = yPos(Number(DAYS[i][primary.key] || 0));
+          const px = i > 0 ? xPos(i - 1) : ex;
+          const py = i > 0 ? yPos(Number(DAYS[i - 1][primary.key] || 0)) : ey;
+          const mx = (px + ex) / 2, my = (py + ey) / 2;
+          const bw = 202, bh = 24;
+          const bx = Math.max(padL + 10, ex - bw - 18);
+          const by = Math.max(padT + 6, Math.min(my - 38, padT + ph - bh - 12));
+          svg.appendChild(mk("line", {{ x1: bx + bw, y1: by + bh / 2, x2: mx, y2: my, stroke: "#fbbf24", "stroke-width": 1.3 }}));
+          svg.appendChild(mk("rect", {{ x: bx, y: by, width: bw, height: bh, rx: 7, fill: "#2a1e0c", stroke: "#fbbf24", "stroke-width": 1.2 }}));
+          const nt = mk("text", {{ x: bx + bw / 2, y: by + 15.5, "text-anchor": "middle", fill: "#fef3c7", "font-size": 10.5, "font-weight": 700, "font-family": "system-ui, sans-serif" }});
+          nt.textContent = DAYS[i].evs || "Scope jump";
+          svg.appendChild(nt);
+        }});
+      }}
+
+      const step = Math.max(1, Math.ceil(n / 10));
+      DAYS.forEach((d, i) => {{
+        if (i % step === 0 || i === n - 1 || eventIndices.includes(i)) {{
+          const lbl = d.d.slice(5) + (eventIndices.includes(i) ? "*" : "");
+          const dt = mk("text", {{
+            x: xPos(i).toFixed(1),
+            y: H - 10,
+            "text-anchor": "middle",
+            fill: eventIndices.includes(i) ? "#fbbf24" : "#94a3b8",
+            "font-size": 11,
+            "font-family": "ui-monospace, monospace",
+          }});
+          dt.textContent = lbl;
+          svg.appendChild(dt);
+        }}
+      }});
+
+      const crossLine = mk("line", {{ x1: -10, y1: padT, x2: -10, y2: padT + ph, stroke: "#94a3b8", "stroke-opacity": 0.55, "stroke-width": 1.2, "stroke-dasharray": "4,3", style: "opacity:0" }});
+      svg.appendChild(crossLine);
+      const focusDots = cfg.series.map((s) => {{
+        const c = mk("circle", {{ cx: -10, cy: -10, r: 6.5, fill: s.color, stroke: "#ffffff", "stroke-width": 2, style: "opacity:0" }});
+        svg.appendChild(c);
+        return c;
+      }});
+
+      const oldSvg = wrap.querySelector("svg");
+      if (oldSvg) oldSvg.remove();
+      wrap.insertBefore(svg, tt);
+
+      function showAt(clientX) {{
+        const rect = svg.getBoundingClientRect();
+        const relX = ((clientX - rect.left) / Math.max(rect.width, 1)) * W;
+        let best = 0, bestDist = Infinity;
+        for (let i = 0; i < n; i++) {{
+          const dist = Math.abs(xPos(i) - relX);
+          if (dist < bestDist) {{ bestDist = dist; best = i; }}
+        }}
+        const d = DAYS[best];
+        const cx = xPos(best);
+        crossLine.setAttribute("x1", cx.toFixed(1));
+        crossLine.setAttribute("x2", cx.toFixed(1));
+        crossLine.style.opacity = "1";
+        cfg.series.forEach((s, idx) => {{
+          const isEv = cfg.annotate && idx === 0 && Boolean(d.ev);
+          focusDots[idx].setAttribute("cx", cx.toFixed(1));
+          focusDots[idx].setAttribute("cy", yPos(Number(d[s.key] || 0)).toFixed(1));
+          focusDots[idx].setAttribute("fill", isEv ? "#fbbf24" : s.color);
+          focusDots[idx].style.opacity = "1";
+        }});
+        const rowsHtml = cfg.series.map((s) => `
+          <div class="tt-row">
+            <span class="tt-lbl"><i style="background:${{s.color}}"></i>${{esc(s.label)}}</span>
+            <span class="tt-val">${{Number(d[s.key] || 0).toLocaleString()}} <span style="color:#94a3b8;font-weight:400">(${{esc(fmtSigned(d[s.deltaKey]))}})</span></span>
+          </div>`).join("");
+        const vSplit = cfg.showVersions && d.v11 !== null && d.v11 !== undefined
+          ? `<div class="tt-row"><span class="tt-lbl">v1.0 / v1.1</span><span class="tt-val">${{Number(d.v10 || 0).toLocaleString()}} / ${{Number(d.v11 || 0).toLocaleString()}}</span></div>`
+          : "";
+        const evHtml = cfg.annotate && d.ev ? `<div class="tt-event">* ${{esc(d.ev)}}</div>` : "";
+        tt.innerHTML = `<div class="tt-date"><span>${{esc(d.d)}} (UTC)</span>${{cfg.annotate && d.ev ? '<span style="color:#fbbf24">★ jump</span>' : ""}}</div>${{rowsHtml}}${{vSplit}}${{evHtml}}`;
+        tt.classList.add("show");
+        const pxPct = cx / W;
+        const wrapW = wrap.getBoundingClientRect().width;
+        const ttW = tt.offsetWidth || 210;
+        let leftPx = pxPct * wrapW + 16;
+        if (leftPx + ttW > wrapW - 8) leftPx = pxPct * wrapW - ttW - 16;
+        tt.style.left = `${{Math.max(8, leftPx)}}px`;
+      }}
+
+      function hide() {{
+        crossLine.style.opacity = "0";
+        focusDots.forEach((c) => {{ c.style.opacity = "0"; }});
+        tt.classList.remove("show");
+      }}
+
+      svg.addEventListener("pointermove", (e) => showAt(e.clientX));
+      svg.addEventListener("pointerdown", (e) => showAt(e.clientX));
+      svg.addEventListener("pointerleave", hide);
+    }}
+
+    renderInteractiveChart({{
+      wrapId: "chart-adopters-wrap",
+      tooltipId: "tt-adopters",
+      deltaId: "adopters-delta",
+      annotate: true,
+      showVersions: true,
+      series: [
+        {{ key: "a", deltaKey: "da", label: "Total Verified", color: "#ff5c5c", area: true }},
+        {{ key: "l", deltaKey: "dl", label: "Root LICENSE", color: "#3ddc97", area: false }},
+      ],
+    }});
+    renderInteractiveChart({{
+      wrapId: "chart-spec-wrap",
+      tooltipId: "tt-spec",
+      deltaId: "spec-delta",
+      annotate: false,
+      showVersions: false,
+      series: [
+        {{ key: "s", deltaKey: "ds", label: "Spec Stars", color: "#fbbf24", area: true }},
+      ],
+    }});
+
     render();
   </script>
 </body>
@@ -806,7 +1188,7 @@ def main() -> int:
     (DOCS_DIR / "index.html").write_text(render_html(payload, history), encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     png_path, svg_path = generate_og(payload["stats"])
-    trends_png, trends_svg = generate_trends(history, payload["stats"])
+    trends = generate_trends(history, payload["stats"])
     # Clean up redundant data copies inside docs/ to keep git history compact
     for name in ("repos.json", "repos.csv", "stats.json", "history.json"):
         stale = DOCS_DIR / name
@@ -815,7 +1197,8 @@ def main() -> int:
 
     print(
         f"Rendered README.md, README.zh-CN.md, docs/index.html, {png_path.name} ({png_path.stat().st_size:,} B), "
-        f"{svg_path.name}, {trends_png.name} ({trends_png.stat().st_size:,} B), and {trends_svg.name} "
+        f"{svg_path.name}, {trends['adopters_png'].name} ({trends['adopters_png'].stat().st_size:,} B), "
+        f"{trends['spec_png'].name} ({trends['spec_png'].stat().st_size:,} B), and {trends['trends_png'].name} "
         f"({payload['stats']['adopter_count']} verified adopters)."
     )
     return 0
