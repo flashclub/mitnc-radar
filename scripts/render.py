@@ -56,9 +56,9 @@ def format_date(iso: str | None) -> str:
 
 def render_table(rows: list[dict[str, Any]], zh: bool = False) -> str:
     if zh:
-        header = "| # | 仓库 | ⭐ Stars | 语言 | 核验状态 | 证据 | 简介 |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- |"
+        header = "| # | 仓库 | ⭐ Stars | 版本 | 语言 | 核验状态 | 证据 | 简介 |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- | :--- |"
     else:
-        header = "| # | Repository | ⭐ Stars | Language | Verification | Evidence | Description |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- |"
+        header = "| # | Repository | ⭐ Stars | Ver | Language | Verification | Evidence | Description |\n| ---: | :--- | ---: | :--- | :--- | :--- | :--- | :--- |"
     lines = [header]
     for idx, r in enumerate(rows, 1):
         fn = r["full_name"]
@@ -67,9 +67,11 @@ def render_table(rows: list[dict[str, Any]], zh: bool = False) -> str:
         ev_path = r.get("evidence_path") or "repo"
         desc = esc_md(r.get("description"), 110)
         lang = esc_md(r.get("language") or "Unknown", 24)
+        ver_str = str(r.get("license_version") or ("1.1" if "1.1" in str(r.get("license_variant") or "") else "1.0"))
+        ver_badge = f"`{ver_str}`"
         ver = badge_label(r["verification"], zh=zh)
         lines.append(
-            f"| {idx} | [{fn}]({url}) | {fmt_int(r['stars'])} | {lang} | {ver} | [{ev_path}]({ev_url}) | {desc} |"
+            f"| {idx} | [{fn}]({url}) | {fmt_int(r['stars'])} | {ver_badge} | {lang} | {ver} | [{ev_path}]({ev_url}) | {desc} |"
         )
     return "\n".join(lines)
 
@@ -131,12 +133,15 @@ def render_readme_en(payload: dict[str, Any], history: list[dict[str, Any]] | No
     eco_count = stats["ecosystem_count"]
     spec_stars = stats["spec_stars"]
     total_stars = stats["adopter_total_stars"]
+    v10_count = int(stats.get("v1_0_count") or (stats.get("versions") or {}).get("1.0") or 0)
+    v11_count = int(stats.get("v1_1_count") or (stats.get("versions") or {}).get("1.1") or 0)
 
-    return f"""# MITNC Radar — MIT + NO CLAUDE (`MITNC-1.0`) Repository Index
+    return f"""# MITNC Radar — `MITNC-1.0` & `MITNC-1.1` Repository Index
 
 **[English](README.md) · [简体中文](README.zh-CN.md) · [Live Searchable Index](https://flashclub.github.io/mitnc-radar/) · [JSON](data/repos.json) · [CSV](data/repos.csv)**
 
-[![MITNC-1.0 Adopters](https://img.shields.io/badge/MITNC--1.0_adopters-{adopter_count}-red.svg)](data/repos.json)
+[![MITNC Adopters](https://img.shields.io/badge/MITNC_adopters-{adopter_count}-red.svg)](data/repos.json)
+[![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-{v11_count}-orange.svg)](data/repos.json)
 [![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-{lic_count}-brightgreen.svg)](data/repos.json)
 [![Last Updated](https://img.shields.io/badge/updated-{gen_badge}-blue.svg)](data/stats.json)
 [![Update Schedule](https://img.shields.io/badge/schedule-every_12h-8b5cf6.svg)](.github/workflows/update.yml)
@@ -144,9 +149,9 @@ def render_readme_en(payload: dict[str, Any], history: list[dict[str, Any]] | No
 
 ![MITNC Radar Live Stats](docs/og.png)
 
-Automatically discovered and **GraphQL-verified** directory of public GitHub repositories adopting the **[MIT + NO CLAUDE License (`MITNC-1.0`)](https://github.com/the-shop/mitnc)** (`LicenseRef-MITNC-1.0`) — MIT-style permissive terms for everyone except **Anthropic, PBC** (its affiliates, crawlers, training/evaluation pipelines, products, and internal research models).
+Automatically discovered and **GraphQL-verified** directory of public GitHub repositories adopting the **[MITNC License Family (`MITNC-1.0` & `MITNC-1.1`)](https://github.com/the-shop/mitnc)** (`LicenseRef-MITNC-1.0` *MIT + NO CLAUDE* and `LicenseRef-MITNC-1.1` *MIT + No Capture*) — MIT-style permissive terms for everyone except Excluded Parties.
 
-> **Note on Open Source classification:** Because `MITNC-1.0` excludes a specific organization (Anthropic, PBC), it does **not** meet OSD §5 and is classified as a **source-available** license rather than OSI-approved Open Source. GitHub displays it as `Other`.
+> **Methodology & Scope Note:** Other trackers count broader keyword/commit/file heuristics (including forks, mirrors, or badge-only commits). `MITNC Radar` focuses on **strictly verified active repositories** inspected directly via GraphQL across root `LICENSE*` files, subdirectory license files, and package metadata — excluding direct `the-shop/mitnc` forks and non-license mentions (wiki/news/code snippets). Because MITNC excludes specific parties/conduct, it is **source-available** (not OSI Open Source); GitHub displays it as `Other`.
 
 ---
 
@@ -156,12 +161,14 @@ Automatically discovered and **GraphQL-verified** directory of public GitHub rep
 | :--- | ---: |
 | Canonical spec [`the-shop/mitnc`](https://github.com/the-shop/mitnc) stars | **{fmt_int(spec_stars)}** |
 | Verified adopting repositories (`adopter`) | **{fmt_int(adopter_count)}** |
+| ↳ `MITNC-1.0` (MIT + NO CLAUDE) | **{fmt_int(v10_count)}** |
+| ↳ `MITNC-1.1` (MIT + No Capture) | **{fmt_int(v11_count)}** |
 | ↳ Root `LICENSE` strictly verified (`confirmed_license`) | **{fmt_int(lic_count)}** |
 | ↳ Subdirectory / package `LICENSE` verified (`confirmed_subdir`) | **{fmt_int(subdir_count)}** |
 | ↳ Metadata / README badge declared (`confirmed_metadata`) | **{fmt_int(meta_count)}** |
 | Ecosystem & tracker repos (`ecosystem`) | **{fmt_int(eco_count)}** |
 | Combined stars across verified adopters | **{fmt_int(total_stars)}** |
-| Adopters citing `LicenseRef-MITNC-1.0` | **{fmt_int(stats['cites_spdx_ref_count'])}** |
+| Adopters citing `LicenseRef-MITNC-1.0/1.1` | **{fmt_int(stats['cites_spdx_ref_count'])}** |
 | Unique candidates inspected this run | **{fmt_int(stats['candidate_count'])}** |
 
 > Raw forks of `the-shop/mitnc` ({fmt_int(stats['spec_fork_count'])} filtered) are excluded from adopter totals so the directory reflects genuine projects, not license mirrors.
@@ -259,12 +266,15 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
     eco_count = stats["ecosystem_count"]
     spec_stars = stats["spec_stars"]
     total_stars = stats["adopter_total_stars"]
+    v10_count = int(stats.get("v1_0_count") or (stats.get("versions") or {}).get("1.0") or 0)
+    v11_count = int(stats.get("v1_1_count") or (stats.get("versions") or {}).get("1.1") or 0)
 
-    return f"""# MITNC Radar — `MIT + NO CLAUDE` (`MITNC-1.0`) 协议仓库追踪库
+    return f"""# MITNC Radar — `MITNC-1.0` & `MITNC-1.1` 协议仓库追踪库
 
 **[English](README.md) · [简体中文](README.zh-CN.md) · [在线检索页](https://flashclub.github.io/mitnc-radar/) · [JSON 数据](data/repos.json) · [CSV 导出](data/repos.csv)**
 
-[![MITNC-1.0 采纳仓库](https://img.shields.io/badge/MITNC--1.0_仓库-{adopter_count}-red.svg)](data/repos.json)
+[![MITNC 采纳仓库](https://img.shields.io/badge/MITNC_仓库-{adopter_count}-red.svg)](data/repos.json)
+[![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-{v11_count}-orange.svg)](data/repos.json)
 [![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-{lic_count}-brightgreen.svg)](data/repos.json)
 [![更新时间](https://img.shields.io/badge/更新时间-{gen_badge}-blue.svg)](data/stats.json)
 [![自动采集周期](https://img.shields.io/badge/自动采集-每12小时-8b5cf6.svg)](.github/workflows/update.yml)
@@ -272,9 +282,9 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
 
 ![MITNC Radar Live Stats](docs/og.png)
 
-自动搜集并经 **GitHub GraphQL 逐库核验** 的 **[MIT + NO CLAUDE 协议（`MITNC-1.0`）](https://github.com/the-shop/mitnc)** 代码库目录。该协议（`LicenseRef-MITNC-1.0`）给予全世界标准的 MIT 式宽松授权，**唯独排除 Anthropic, PBC**（及其关联方、爬虫、训练/评测管线、产品与内部研究模型）。
+自动搜集并经 **GitHub GraphQL 逐库核验** 的 **[MITNC 协议家族（`MITNC-1.0` & `MITNC-1.1`）](https://github.com/the-shop/mitnc)** 代码库目录，同时覆盖 **`MITNC-1.0`**（`LicenseRef-MITNC-1.0`，*MIT + NO CLAUDE*）与 **`MITNC-1.1`**（`LicenseRef-MITNC-1.1`，*MIT + No Capture*）。
 
-> **协议性质提示：** 由于明确排除了特定公司（Anthropic, PBC），`MITNC-1.0` 不符合 OSI 开源定义第 5 条（不得歧视特定个人或组织），在法律分类上属于 **源码可用（Source-Available）** 协议，而非传统 OSI 开源协议；GitHub 页面会显示为 `Other`。
+> **统计口径与协议性质说明：** 不同追踪站口径差异较大（部分统计包含提交记录、衍生镜像或宽泛关键词匹配）。`MITNC Radar` 采用 **GraphQL 原文严格核验口径**（剔除 `the-shop/mitnc` 直接 Fork 与 wiki/新闻/源码提及）。由于排除了特定实体或特定行为，MITNC 属于 **源码可用（Source-Available）** 协议，而非传统 OSI 开源协议；GitHub 页面显示为 `Other`。
 
 ---
 
@@ -284,12 +294,14 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
 | :--- | ---: |
 | 协议源仓库 [`the-shop/mitnc`](https://github.com/the-shop/mitnc) Stars | **{fmt_int(spec_stars)}** |
 | 已核验采纳仓库（`adopter`） | **{fmt_int(adopter_count)}** |
+| ↳ `MITNC-1.0`（MIT + NO CLAUDE） | **{fmt_int(v10_count)}** |
+| ↳ `MITNC-1.1`（MIT + No Capture） | **{fmt_int(v11_count)}** |
 | ↳ 根目录 `LICENSE` 严格核验通过 | **{fmt_int(lic_count)}** |
 | ↳ 子目录 / 子包 `LICENSE` 核验通过 | **{fmt_int(subdir_count)}** |
 | ↳ `pyproject.toml` / `package.json` / `Cargo.toml` / README 徽章声明 | **{fmt_int(meta_count)}** |
 | 生态工具与追踪仓库（`ecosystem`） | **{fmt_int(eco_count)}** |
 | 已核验采纳仓库累计 Stars | **{fmt_int(total_stars)}** |
-| 显式标注 `LicenseRef-MITNC-1.0` 的仓库数 | **{fmt_int(stats['cites_spdx_ref_count'])}** |
+| 显式标注 `LicenseRef-MITNC-1.0/1.1` 的仓库数 | **{fmt_int(stats['cites_spdx_ref_count'])}** |
 | 本轮检测的候选仓库总数 | **{fmt_int(stats['candidate_count'])}** |
 
 > 已自动过滤 `the-shop/mitnc` 的直接 Fork（共 {fmt_int(stats['spec_fork_count'])} 个），避免把协议镜像误计入采纳项目。
@@ -390,6 +402,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
             "lc": r.get("language_color") or "#6e7681",
             "t": (r.get("topics") or [])[:6],
             "v": r["verification"],
+            "lv": str(r.get("license_version") or ("1.1" if "1.1" in str(r.get("license_variant") or "") else "1.0")),
             "c": r["category"],
             "var": r.get("license_variant") or "",
             "spdx": bool(r.get("cites_spdx_ref")),
@@ -411,10 +424,12 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     adopter_fmt = fmt_int(stats["adopter_count"])
     lic_fmt = fmt_int(stats["confirmed_license_count"])
     stars_fmt = fmt_int(stats["adopter_total_stars"])
-    og_title = html.escape(f"MITNC Radar — {adopter_fmt} Verified MIT + NO CLAUDE (MITNC-1.0) Repos")
+    v10_fmt = fmt_int(int(stats.get("v1_0_count") or (stats.get("versions") or {}).get("1.0") or 0))
+    v11_fmt = fmt_int(int(stats.get("v1_1_count") or (stats.get("versions") or {}).get("1.1") or 0))
+    og_title = html.escape(f"MITNC Radar — {adopter_fmt} Verified MITNC (1.0 & 1.1) Repos")
     og_desc = html.escape(
-        f"{adopter_fmt} verified GitHub repositories adopting MITNC-1.0 ({lic_fmt} root LICENSE verified, "
-        f"{stars_fmt} combined stars). Permissive MIT-style terms for everyone except Anthropic, PBC. "
+        f"{adopter_fmt} verified GitHub repositories adopting MITNC-1.0 ({v10_fmt}) and MITNC-1.1 ({v11_fmt}); "
+        f"{lic_fmt} root LICENSE verified, {stars_fmt} combined stars. "
         f"Auto-updated every 12 hours."
     )
     og_url = f"https://flashclub.github.io/mitnc-radar/og.png?v={og_ver}"
@@ -510,7 +525,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .stat-label {{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }}
     .stat-val {{ font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }}
     .stat-sub {{ font-size: 11px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }}
-    .controls {{ display: grid; grid-template-columns: 2fr repeat(4, minmax(135px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
+    .controls {{ display: grid; grid-template-columns: 2fr repeat(5, minmax(120px, 1fr)); gap: 10px; margin: 20px 0 14px; }}
     @media (max-width: 900px) {{ .controls {{ grid-template-columns: 1fr 1fr; }} .controls input {{ grid-column: 1 / -1; }} }}
     input, select {{ width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 14px; outline: none; }}
     input:focus, select:focus {{ border-color: var(--accent); }}
@@ -529,6 +544,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .pill-sub {{ background: var(--blue-soft); color: var(--blue); }}
     .pill-meta {{ background: var(--amber-soft); color: var(--amber); }}
     .pill-spec {{ background: var(--accent-soft); color: var(--accent); }}
+    .pill-v11 {{ background: rgba(251, 146, 60, 0.16); color: #fb923c; margin-left: 6px; }}
+    .pill-v10 {{ background: rgba(148, 163, 184, 0.14); color: #cbd5e1; margin-left: 6px; }}
     .lang-cell {{ white-space: nowrap; }}
     .lang-dot {{ display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }}
     .num {{ text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 13px; }}
@@ -541,10 +558,10 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
   <div class="wrap">
     <header class="hero">
       <div class="hero-main">
-        <div class="eyebrow"><span class="dot"></span> MITNC-1.0 · Source-Available Tracker · Updated every 12h</div>
+        <div class="eyebrow"><span class="dot"></span> MITNC 1.0 + 1.1 · Source-Available Tracker · Updated every 12h</div>
         <h1>MITNC Radar</h1>
         <p class="subtitle">
-          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting the <strong>MIT + NO CLAUDE (<code>LicenseRef-MITNC-1.0</code>)</strong> license: MIT-style permissive terms for everyone except Anthropic, PBC.
+          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting <strong>MITNC-1.0</strong> (<em>MIT + NO CLAUDE</em>) and <strong>MITNC-1.1</strong> (<em>MIT + No Capture</em>). Strict root <code>LICENSE</code> verification, zero fork inflation.
         </p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">Canonical Spec</a>
@@ -554,13 +571,13 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
           <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub Repo</a>
         </div>
       </div>
-      <div class="hero-counter-card" aria-label="Total verified MITNC-1.0 repositories">
-        <div class="hero-counter-label"><span class="dot"></span> Verified MITNC-1.0 Repositories</div>
+      <div class="hero-counter-card" aria-label="Total verified MITNC repositories">
+        <div class="hero-counter-label"><span class="dot"></span> Verified MITNC Repositories (1.0 + 1.1)</div>
         <div class="hero-counter-num" id="hero-total" data-target="{int(stats['adopter_count'])}">{adopter_fmt}</div>
         <div class="hero-counter-sub">
+          <span>v1.0: <strong>{v10_fmt}</strong></span>
+          <span>v1.1: <strong style="color:#fb923c">{v11_fmt}</strong></span>
           <span>Root <code>LICENSE</code>: <strong style="color:var(--green)">{lic_fmt}</strong></span>
-          <span>Subdir: <strong>{fmt_int(stats['confirmed_subdir_count'])}</strong></span>
-          <span>Metadata: <strong>{fmt_int(stats['confirmed_metadata_count'])}</strong></span>
           <span>Stars: <strong>{stars_fmt}</strong></span>
         </div>
       </div>
@@ -601,6 +618,11 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         <option value="all">All categories</option>
         <option value="ecosystem">Ecosystem / trackers</option>
         <option value="spec">Canonical spec</option>
+      </select>
+      <select id="lv">
+        <option value="all">All versions (1.0 + 1.1)</option>
+        <option value="1.1">MITNC-1.1 (No Capture)</option>
+        <option value="1.0">MITNC-1.0 (NO CLAUDE)</option>
       </select>
       <select id="ver">
         <option value="all">All verification levels</option>
@@ -661,6 +683,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     const els = {{
       q: document.getElementById("q"),
       cat: document.getElementById("cat"),
+      lv: document.getElementById("lv"),
       ver: document.getElementById("ver"),
       lang: document.getElementById("lang"),
       sort: document.getElementById("sort"),
@@ -683,12 +706,14 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     function filtered() {{
       const q = els.q.value.trim().toLowerCase();
       const cat = els.cat.value;
+      const lv = els.lv.value;
       const ver = els.ver.value;
       const lang = els.lang.value;
       const sort = els.sort.value;
 
       let list = DATA.filter((r) => {{
         if (cat !== "all" && r.c !== cat) return false;
+        if (lv !== "all" && (r.lv || "1.0") !== lv) return false;
         if (ver !== "all" && r.v !== ver) return false;
         if (lang !== "all" && r.l !== lang) return false;
         if (q) {{
@@ -725,7 +750,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         return `<tr>
           <td class="num" style="color:var(--muted)">${{start + i + 1}}</td>
           <td>
-            <div class="repo-name"><a href="${{esc(r.u)}}" target="_blank" rel="noopener">${{esc(r.n)}}</a>${{archived}}</div>
+            <div class="repo-name"><a href="${{esc(r.u)}}" target="_blank" rel="noopener">${{esc(r.n)}}</a><span class="pill ${{r.lv === "1.1" ? "pill-v11" : "pill-v10"}}">v${{esc(r.lv || "1.0")}}</span>${{archived}}</div>
             ${{r.d ? `<div class="repo-desc">${{esc(r.d)}}</div>` : ""}}
             ${{topics ? `<div class="topics">${{topics}}</div>` : ""}}
           </td>
@@ -740,7 +765,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       }}).join("");
     }}
 
-    ["q", "cat", "ver", "lang", "sort"].forEach((k) => {{
+    ["q", "cat", "lv", "ver", "lang", "sort"].forEach((k) => {{
       els[k].addEventListener("input", () => {{ page = 1; render(); }});
       els[k].addEventListener("change", () => {{ page = 1; render(); }});
     }});

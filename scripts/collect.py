@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect and verify GitHub repositories adopting the MIT + NO CLAUDE (MITNC-1.0) license."""
+"""Collect and verify GitHub repositories adopting MITNC (MITNC-1.0 & MITNC-1.1)."""
 
 from __future__ import annotations
 
@@ -68,27 +68,36 @@ LICENSE_FILENAMES = (
 )
 
 MITNC_STRONG_PATTERNS = [
+    re.compile(r"mit\s*\+\s*no\s+capture", re.IGNORECASE),
     re.compile(r"mit\s*\+\s*no\s+claude", re.IGNORECASE),
-    re.compile(r"licenseref-mitnc-1\.0", re.IGNORECASE),
-    re.compile(r"\bmitnc-1\.0\b", re.IGNORECASE),
+    re.compile(r"licenseref-mitnc-1\.[01]", re.IGNORECASE),
+    re.compile(r"\bmitnc-1\.[01]\b", re.IGNORECASE),
+    re.compile(r"no\s+capture\s+exclusion", re.IGNORECASE),
     re.compile(r"no\s+claude\s+exclusion", re.IGNORECASE),
 ]
 
-ANTHROPIC_EXCLUSION_PATTERNS = [
+EXCLUSION_PATTERNS = [
+    re.compile(r"asymmetric\s+research\s+restriction", re.IGNORECASE),
+    re.compile(r"asymmetric\s+vip\s+gating", re.IGNORECASE),
     re.compile(r"anthropic,\s*pbc", re.IGNORECASE),
     re.compile(r"excluded\s+party", re.IGNORECASE),
     re.compile(r"claudebot", re.IGNORECASE),
 ]
 
 METADATA_PATTERNS = [
-    re.compile(r"licenseref-mitnc-1\.0", re.IGNORECASE),
-    re.compile(r"\bmitnc-1\.0\b", re.IGNORECASE),
+    re.compile(r"licenseref-mitnc-1\.[01]", re.IGNORECASE),
+    re.compile(r"\bmitnc-1\.[01]\b", re.IGNORECASE),
+    re.compile(r"license_name:\s*mitnc-1\.[01]", re.IGNORECASE),
     re.compile(r"img\.shields\.io/badge/license-mitnc", re.IGNORECASE),
+    re.compile(r"mit\s*\+\s*no\s+capture", re.IGNORECASE),
     re.compile(r"mit\s*\+\s*no\s+claude", re.IGNORECASE),
     re.compile(r"github\.com/the-shop/mitnc", re.IGNORECASE),
 ]
 
 CODE_SEARCH_LICENSE_QUERIES = [
+    '"MITNC-1.1" filename:LICENSE',
+    '"LicenseRef-MITNC-1.1" filename:LICENSE',
+    '"NO CAPTURE EXCLUSION" filename:LICENSE',
     '"MITNC-1.0" filename:LICENSE',
     '"LicenseRef-MITNC-1.0" filename:LICENSE',
     '"MIT + NO CLAUDE" filename:LICENSE',
@@ -96,18 +105,29 @@ CODE_SEARCH_LICENSE_QUERIES = [
 ]
 
 CODE_SEARCH_SUPPLEMENTAL_QUERIES = [
+    '"MITNC-1.1" filename:pyproject.toml',
     '"MITNC-1.0" filename:pyproject.toml',
+    '"LicenseRef-MITNC-1.1" filename:README',
     '"LicenseRef-MITNC-1.0" filename:README',
     '"img.shields.io/badge/License-MITNC"',
+    '"MITNC-1.1" filename:package.json',
     '"MITNC-1.0" filename:package.json',
+    '"MITNC-1.1" filename:Cargo.toml',
     '"MITNC-1.0" filename:Cargo.toml',
 ]
 
 REPO_SEARCH_QUERIES = [
     ("topic:mitnc", "stars"),
+    ("topic:mitnc-1-1", "stars"),
     ("topic:mitnc-1-0", "stars"),
+    ("topic:mit-no-capture", "stars"),
     ("topic:mit-no-claude", "stars"),
     ("topic:no-claude", "stars"),
+    ('"MITNC-1.1" in:name,description,readme', "stars"),
+    ('"MITNC-1.1" in:name,description,readme', "updated"),
+    ('"LicenseRef-MITNC-1.1" in:name,description,readme', "stars"),
+    ('"MIT + No Capture" in:name,description,readme', "stars"),
+    ('"MIT + No Capture" in:name,description,readme', "updated"),
     ('"MITNC-1.0" in:name,description,readme', "stars"),
     ('"MITNC-1.0" in:name,description,readme', "updated"),
     ('"LicenseRef-MITNC-1.0" in:name,description,readme', "stars"),
@@ -125,7 +145,10 @@ INITIAL_SIZE_BUCKETS = [
     (5191, 5220),
     (5221, 5350),
     (5351, 5800),
-    (5801, 8000),
+    (5801, 7800),
+    (7801, 7910),
+    (7911, 7935),
+    (7936, 8000),
     (8001, 20000),
     (20001, 500000),
 ]
@@ -353,40 +376,72 @@ class GitHubClient:
         return None
 
 
-def classify_license_text(text: str | None) -> tuple[bool, str | None, bool]:
-    """Return (is_mitnc, variant_label, cites_spdx_ref)."""
+def detect_mitnc_version(text: str | None, hint: str | None = None) -> str:
+    """Detect whether a license/metadata snippet represents MITNC-1.1 or MITNC-1.0."""
+    for src in (text, hint):
+        if not src:
+            continue
+        if re.search(
+            r"(LicenseRef-MITNC-1\.1|\bMITNC-1\.1\b|mitnc-1\.1|MIT\s*\+\s*No\s+Capture|No\s+Capture\s+Exclusion|Asymmetric\s+Research\s+Restriction)",
+            src,
+            re.IGNORECASE,
+        ):
+            return "1.1"
+    return "1.0"
+
+
+def infer_record_version(record: dict[str, Any]) -> str:
+    explicit = str(record.get("license_version") or "").strip()
+    if explicit in ("1.0", "1.1"):
+        return explicit
+    return detect_mitnc_version(record.get("license_variant"), record.get("evidence_path"))
+
+
+def classify_license_text(text: str | None) -> tuple[bool, str | None, bool, str | None]:
+    """Return (is_mitnc, variant_label, cites_spdx_ref, license_version)."""
     if not text:
-        return False, None, False
+        return False, None, False, None
 
-    cites_spdx = bool(re.search(r"LicenseRef-MITNC-1\.0", text, re.IGNORECASE))
+    cites_spdx = bool(re.search(r"LicenseRef-MITNC-1\.[01]", text, re.IGNORECASE))
     strong_hits = sum(1 for pat in MITNC_STRONG_PATTERNS if pat.search(text))
-    exclusion_hits = sum(1 for pat in ANTHROPIC_EXCLUSION_PATTERNS if pat.search(text))
+    exclusion_hits = sum(1 for pat in EXCLUSION_PATTERNS if pat.search(text))
 
-    # Strict confirmation: must have MITNC identifier/header AND Anthropic exclusion language,
-    # OR both "MIT + NO CLAUDE" and "NO CLAUDE EXCLUSION".
+    # Strict confirmation: must have MITNC identifier/header AND exclusion language,
+    # OR at least two distinct MITNC header/identifier signals.
     is_mitnc = (strong_hits >= 1 and exclusion_hits >= 1) or strong_hits >= 2
     if not is_mitnc:
-        return False, None, cites_spdx
+        return False, None, cites_spdx, None
 
-    # Determine variant
+    ver = detect_mitnc_version(text)
     lowered = text.lower()
     has_other_license = bool(
         re.search(r"\b(apache license|gnu general public license|bsd \d-clause|dual[- ]licens|mpl[- ]2\.0)\b", lowered)
     )
-    has_mitnc_body = (
-        "permission is hereby granted, free of charge" in lowered
-        and "anthropic, pbc" in lowered
-        and "excluded party" in lowered
-    )
-    if has_other_license:
-        variant = "MITNC-1.0 + Dual/Upstream"
-    elif has_mitnc_body and len(text.encode("utf-8")) in range(4700, 5600):
-        variant = "MITNC-1.0 (Standard)"
-    elif has_mitnc_body:
-        variant = "MITNC-1.0 (Modified)"
+    byte_len = len(text.encode("utf-8"))
+    if ver == "1.1":
+        has_mitnc_body = (
+            "permission is hereby granted, free of charge" in lowered
+            and "excluded party" in lowered
+            and ("no capture" in lowered or "asymmetric research restriction" in lowered)
+        )
+        std_range = range(7200, 8800)
     else:
-        variant = "MITNC-1.0 (Reference/Summary)"
-    return True, variant, cites_spdx
+        has_mitnc_body = (
+            "permission is hereby granted, free of charge" in lowered
+            and "anthropic, pbc" in lowered
+            and "excluded party" in lowered
+        )
+        std_range = range(4700, 5600)
+
+    if has_other_license:
+        variant = f"MITNC-{ver} + Dual/Upstream"
+    elif has_mitnc_body and byte_len in std_range:
+        variant = f"MITNC-{ver} (Standard)"
+    elif has_mitnc_body:
+        variant = f"MITNC-{ver} (Modified)"
+    else:
+        variant = f"MITNC-{ver} (Reference/Summary)"
+    return True, variant, cites_spdx, ver
 
 
 def classify_metadata_text(text: str | None) -> bool:
@@ -569,8 +624,11 @@ def discover_via_code_search(
 
     log(f"Running code search (mode={mode})...")
     if mode == "full":
+        discover_via_code_search_sharded(client, candidates, '"MITNC-1.1" filename:LICENSE', max_requests=25)
         discover_via_code_search_sharded(client, candidates, '"MITNC-1.0" filename:LICENSE', max_requests=45)
-        for extra_q in CODE_SEARCH_LICENSE_QUERIES[1:]:
+        for extra_q in CODE_SEARCH_LICENSE_QUERIES:
+            if extra_q in ('"MITNC-1.1" filename:LICENSE', '"MITNC-1.0" filename:LICENSE'):
+                continue
             if not client.code_search_available:
                 break
             _fetch_code_search_query(client, extra_q, candidates, f"code_search:{extra_q}", max_pages=3)
@@ -580,10 +638,11 @@ def discover_via_code_search(
             _fetch_code_search_query(client, supp_q, candidates, f"code_search:{supp_q}", max_pages=3)
     else:
         for q in (
+            '"MITNC-1.1" filename:LICENSE',
+            '"LicenseRef-MITNC-1.1" filename:LICENSE',
             '"MITNC-1.0" filename:LICENSE',
             '"MIT + NO CLAUDE" filename:LICENSE',
             '"LicenseRef-MITNC-1.0" filename:LICENSE',
-            '"MITNC-1.0" filename:pyproject.toml',
             '"img.shields.io/badge/License-MITNC"',
         ):
             if not client.code_search_available:
@@ -623,6 +682,7 @@ def build_graphql_batch_query(batch: list[str]) -> str:
   lic_txt: object(expression: "HEAD:LICENSE.txt") {{ ... on Blob {{ text byteSize }} }}
   lic_mitnc: object(expression: "HEAD:LICENSE-MITNC") {{ ... on Blob {{ text byteSize }} }}
   lic_mitnc10: object(expression: "HEAD:LICENSE-MITNC-1.0") {{ ... on Blob {{ text byteSize }} }}
+  lic_mitnc11: object(expression: "HEAD:LICENSE-MITNC-1.1") {{ ... on Blob {{ text byteSize }} }}
   lic_uk: object(expression: "HEAD:LICENCE") {{ ... on Blob {{ text byteSize }} }}
   lic_lower: object(expression: "HEAD:license") {{ ... on Blob {{ text byteSize }} }}
   lic_lower_txt: object(expression: "HEAD:license.txt") {{ ... on Blob {{ text byteSize }} }}
@@ -675,6 +735,7 @@ def _build_record_from_node(
     verification_status: str,
     evidence_path: str | None,
     variant: str | None,
+    license_version: str | None,
     cites_spdx: bool,
     copyright_holder: str | None,
     now: str,
@@ -719,6 +780,7 @@ def _build_record_from_node(
         "default_branch": default_branch,
         "verification": verification_status,
         "category": category,
+        "license_version": license_version or detect_mitnc_version(variant, evidence_path),
         "license_variant": variant,
         "cites_spdx_ref": cites_spdx,
         "copyright_holder": copyright_holder,
@@ -843,6 +905,7 @@ def verify_candidates_graphql(
                             verification_status=prev["verification"],
                             evidence_path=prev.get("evidence_path"),
                             variant=prev.get("license_variant"),
+                            license_version=infer_record_version(prev),
                             cites_spdx=bool(prev.get("cites_spdx_ref")),
                             copyright_holder=prev.get("copyright_holder"),
                             now=now,
@@ -918,6 +981,7 @@ def _process_graphql_batch(
             ("LICENSE.MD", (node.get("lic_MD") or {}).get("text")),
             ("LICENSE.txt", (node.get("lic_txt") or {}).get("text")),
             ("LICENSE-MITNC", (node.get("lic_mitnc") or {}).get("text")),
+            ("LICENSE-MITNC-1.1", (node.get("lic_mitnc11") or {}).get("text")),
             ("LICENSE-MITNC-1.0", (node.get("lic_mitnc10") or {}).get("text")),
             ("LICENCE", (node.get("lic_uk") or {}).get("text")),
             ("license", (node.get("lic_lower") or {}).get("text")),
@@ -927,6 +991,7 @@ def _process_graphql_batch(
         verification_status = "unverified"
         evidence_path: str | None = None
         variant: str | None = None
+        license_version: str | None = None
         cites_spdx = False
         copyright_holder: str | None = None
         fetched_root_lic_texts: dict[str, str] = {}
@@ -934,11 +999,12 @@ def _process_graphql_batch(
         for fname, text in lic_candidates:
             if text:
                 fetched_root_lic_texts[fname] = text
-            ok, var, spdx_hit = classify_license_text(text)
+            ok, var, spdx_hit, ver = classify_license_text(text)
             if ok:
                 verification_status = "confirmed_license"
                 evidence_path = fname
                 variant = var
+                license_version = ver
                 cites_spdx = spdx_hit
                 copyright_holder = extract_copyright_holder(text)
                 break
@@ -947,10 +1013,12 @@ def _process_graphql_batch(
         if verification_status == "unverified":
             for fname, text in fetched_root_lic_texts.items():
                 if classify_metadata_text(text):
+                    ver = detect_mitnc_version(text, fname)
                     verification_status = "confirmed_metadata"
                     evidence_path = fname
-                    variant = f"MITNC-1.0 (Badge/Link in {fname})"
-                    cites_spdx = bool(re.search(r"LicenseRef-MITNC-1\.0", text, re.IGNORECASE))
+                    license_version = ver
+                    variant = f"MITNC-{ver} (Badge/Link in {fname})"
+                    cites_spdx = bool(re.search(r"LicenseRef-MITNC-1\.[01]", text, re.IGNORECASE))
                     break
 
         # Next check if Code Search found a genuine non-fetched LICENSE* file (e.g. subdirectory)
@@ -960,14 +1028,16 @@ def _process_graphql_batch(
                     continue
                 if not is_real_license_path(ep):
                     continue
+                ver = detect_mitnc_version(ep, " ".join(cand.get("sources") or []))
+                license_version = ver
                 if "/" in ep:
                     verification_status = "confirmed_subdir"
                     evidence_path = ep
-                    variant = "MITNC-1.0 (Subdir/Package)"
+                    variant = f"MITNC-{ver} (Subdir/Package)"
                 else:
                     verification_status = "confirmed_license"
                     evidence_path = ep
-                    variant = "MITNC-1.0 (Custom Filename)"
+                    variant = f"MITNC-{ver} (Custom Filename)"
                 break
 
         # Next check metadata files and README
@@ -983,17 +1053,19 @@ def _process_graphql_batch(
                     if fname in ("pyproject.toml", "package.json", "Cargo.toml"):
                         verification_status = "confirmed_metadata"
                     else:
-                        # README badge or explicit LicenseRef-MITNC-1.0 declaration
+                        # README badge or explicit LicenseRef-MITNC declaration
                         if text and re.search(
-                            r"(LicenseRef-MITNC-1\.0|img\.shields\.io/badge/License-MITNC|licensed under.{0,40}MITNC)",
+                            r"(LicenseRef-MITNC-1\.[01]|img\.shields\.io/badge/License-MITNC|licensed under.{0,40}MITNC)",
                             text,
                             re.IGNORECASE,
                         ):
                             verification_status = "confirmed_metadata"
                     if verification_status == "confirmed_metadata":
+                        ver = detect_mitnc_version(text, fname)
                         evidence_path = fname
-                        variant = f"MITNC-1.0 ({fname})"
-                        cites_spdx = bool(text and re.search(r"LicenseRef-MITNC-1\.0", text, re.IGNORECASE))
+                        license_version = ver
+                        variant = f"MITNC-{ver} ({fname})"
+                        cites_spdx = bool(text and re.search(r"LicenseRef-MITNC-1\.[01]", text, re.IGNORECASE))
                         break
 
         # Skip pure unverified mentions so catalog stays high signal
@@ -1007,6 +1079,7 @@ def _process_graphql_batch(
             verification_status=verification_status,
             evidence_path=evidence_path,
             variant=variant,
+            license_version=license_version,
             cites_spdx=cites_spdx,
             copyright_holder=copyright_holder,
             now=now,
@@ -1044,6 +1117,7 @@ def compute_stats(
     lang_counter = Counter(r["language"] for r in adopters if r["language"] and r["language"] != "Unknown")
     verification_counter = Counter(r["verification"] for r in adopters)
     variant_counter = Counter(r["license_variant"] or "Unknown" for r in adopters)
+    version_counter = Counter(infer_record_version(r) for r in adopters)
     created_day_counter = Counter((r.get("created_at") or "")[:10] for r in adopters if r.get("created_at"))
     first_seen_counter = Counter((r.get("first_seen_at") or "")[:10] for r in adopters if r.get("first_seen_at"))
     new_repos = [
@@ -1060,6 +1134,8 @@ def compute_stats(
         "candidate_count": candidate_count,
         "total_verified": len(active_all),
         "adopter_count": len(adopters),
+        "v1_0_count": version_counter.get("1.0", 0),
+        "v1_1_count": version_counter.get("1.1", 0),
         "ecosystem_count": len(ecosystem),
         "spec_fork_count": len(spec_forks),
         "confirmed_license_count": verification_counter.get("confirmed_license", 0),
@@ -1071,6 +1147,10 @@ def compute_stats(
         "new_adopters_this_run": len(new_repos),
         "token_source": token_source,
         "code_search_used": code_search_used,
+        "versions": {
+            "1.0": version_counter.get("1.0", 0),
+            "1.1": version_counter.get("1.1", 0),
+        },
         "top_languages": [
             {"language": lang, "count": count}
             for lang, count in lang_counter.most_common(15)
@@ -1097,6 +1177,8 @@ def append_history(stats: dict[str, Any]) -> list[dict[str, Any]]:
         "spec_stars": stats["spec_stars"],
         "total_verified": stats["total_verified"],
         "adopter_count": stats["adopter_count"],
+        "v1_0_count": stats.get("v1_0_count", 0),
+        "v1_1_count": stats.get("v1_1_count", 0),
         "confirmed_license_count": stats["confirmed_license_count"],
         "confirmed_subdir_count": stats["confirmed_subdir_count"],
         "confirmed_metadata_count": stats["confirmed_metadata_count"],
@@ -1121,6 +1203,7 @@ def write_csv(records: list[dict[str, Any]]) -> None:
         "stars",
         "forks",
         "language",
+        "license_version",
         "license_variant",
         "cites_spdx_ref",
         "copyright_holder",
@@ -1210,7 +1293,7 @@ def main() -> int:
     if mode == "auto":
         mode = "full" if token_source in ("MITNC_GH_TOKEN", "gh_cli") else "quick"
 
-    log(f"Starting MITNC-1.0 collection (mode={mode}, token_source={token_source})")
+    log(f"Starting MITNC (1.0 & 1.1) collection (mode={mode}, token_source={token_source})")
     client = GitHubClient(token)
     if mode == "quick":
         client.fast_fail_code_search_retry_sec = 60.0
@@ -1252,9 +1335,10 @@ def main() -> int:
     )
 
     payload = {
-        "schema_version": 1,
+        "schema_version": 2,
         "generated_at": now,
-        "license_id": "LicenseRef-MITNC-1.0",
+        "license_id": "LicenseRef-MITNC-1.1",
+        "supported_versions": ["1.0", "1.1"],
         "spec_url": f"https://github.com/{SPEC_REPO}",
         "stats": stats,
         "repos": verified,
@@ -1266,7 +1350,8 @@ def main() -> int:
 
     log(
         f"Done! requests={client.requests_made} verified={stats['total_verified']} "
-        f"adopters={stats['adopter_count']} confirmed_license={stats['confirmed_license_count']} "
+        f"adopters={stats['adopter_count']} (v1.0={stats['v1_0_count']}, v1.1={stats['v1_1_count']}) "
+        f"confirmed_license={stats['confirmed_license_count']} "
         f"subdir={stats['confirmed_subdir_count']} metadata={stats['confirmed_metadata_count']} "
         f"ecosystem={stats['ecosystem_count']} spec_forks_filtered={stats['spec_fork_count']} "
         f"new={stats['new_adopters_this_run']}"

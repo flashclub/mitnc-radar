@@ -182,7 +182,7 @@ def render_og_png(stats: dict[str, Any], out_path: Path) -> None:
 
     # Top bar: live badge + updated timestamp
     pill_x0, pill_y0 = 56 * SCALE, 48 * SCALE
-    badge_text = "MITNC-1.0  ·  SOURCE-AVAILABLE TRACKER"
+    badge_text = "MITNC 1.0 + 1.1  ·  SOURCE-AVAILABLE TRACKER"
     bb = draw.textbbox((0, 0), badge_text, font=fonts["eyebrow"])
     pill_w = (bb[2] - bb[0]) + 46 * SCALE
     pill_h = 34 * SCALE
@@ -238,13 +238,13 @@ def render_og_png(stats: dict[str, Any], out_path: Path) -> None:
     sub_y = max(bbox_num[3] + 18 * SCALE, 322 * SCALE)
     draw.text(
         (left_x, sub_y),
-        "Verified GitHub repos adopting MIT + NO CLAUDE",
+        "Verified GitHub repos adopting MITNC 1.0 / 1.1",
         font=fonts["subtitle"],
         fill=(238, 241, 247, 255),
     )
     draw.text(
         (left_x, sub_y + 36 * SCALE),
-        "MIT-style terms for everyone — except Anthropic, PBC.",
+        "Strict root LICENSE checks · No Claude & No Capture.",
         font=fonts["desc"],
         fill=(152, 162, 184, 255),
     )
@@ -319,12 +319,22 @@ def render_og_png(stats: dict[str, Any], out_path: Path) -> None:
     # Divider + micro-breakdown inside right panel
     div_y = py1 - 66 * SCALE
     draw.line((px0 + 24 * SCALE, div_y, px1 - 24 * SCALE, div_y), fill=(44, 52, 72, 200), width=SCALE)
+    v10 = int(stats.get("v1_0_count") or (stats.get("versions") or {}).get("1.0") or 0)
+    v11 = int(stats.get("v1_1_count") or (stats.get("versions") or {}).get("1.1") or 0)
     sub_meta = (
-        f"Subdir: {int(stats.get('confirmed_subdir_count') or 0):,}  ·  "
-        f"Badge: {int(stats.get('confirmed_metadata_count') or 0):,}  ·  "
-        f"SPDX: {int(stats.get('cites_spdx_ref_count') or 0):,}"
+        f"v1.0: {v10:,}  ·  v1.1: {v11:,}  ·  "
+        f"Sub: {int(stats.get('confirmed_subdir_count') or 0):,}  ·  "
+        f"Meta: {int(stats.get('confirmed_metadata_count') or 0):,}"
     )
-    draw.text((px0 + 24 * SCALE, div_y + 22 * SCALE), sub_meta, font=fonts["foot"], fill=(152, 162, 184, 255))
+    # Fit inside panel interior width (328px * SCALE) without ever clipping
+    meta_font = fonts["foot"]
+    max_meta_w = (px1 - px0) - 48 * SCALE
+    mb = draw.textbbox((0, 0), sub_meta, font=meta_font)
+    if (mb[2] - mb[0]) > max_meta_w:
+        sub_meta = f"v1.0: {v10:,} · v1.1: {v11:,} · Sub: {int(stats.get('confirmed_subdir_count') or 0):,}"
+        mb = draw.textbbox((0, 0), sub_meta, font=meta_font)
+    meta_x = px0 + int(((px1 - px0) - (mb[2] - mb[0])) / 2)
+    draw.text((meta_x, div_y + 22 * SCALE), sub_meta, font=meta_font, fill=(152, 162, 184, 255))
 
     # Footer line
     draw.text(
@@ -378,12 +388,12 @@ def render_og_svg(stats: dict[str, Any], out_path: Path) -> None:
   <rect x="20" y="20" width="1160" height="590" rx="22" fill="none" stroke="#343c52" stroke-width="2"/>
   <rect x="56" y="48" width="332" height="34" rx="17" fill="#ff5c5c" fill-opacity="0.14" stroke="#ff5c5c" stroke-opacity="0.5"/>
   <circle cx="75" cy="65" r="5" fill="#ff5c5c"/>
-  <text x="89" y="70" fill="#ffa5a5" font-size="13" font-weight="700" font-family="ui-monospace, monospace">MITNC-1.0 · SOURCE-AVAILABLE TRACKER</text>
+  <text x="89" y="70" fill="#ffa5a5" font-size="13" font-weight="700" font-family="ui-monospace, monospace">MITNC 1.0 + 1.1 · SOURCE-AVAILABLE TRACKER</text>
   <text x="1144" y="70" text-anchor="end" fill="#94a3b8" font-size="13" font-family="ui-monospace, monospace">UPDATED {gen} · EVERY 12H</text>
   <text x="56" y="142" fill="#f1f5f9" font-size="34" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar</text>
   <text x="52" y="294" fill="url(#numGrad)" font-size="146" font-weight="800" font-family="system-ui, sans-serif">{adopter_count}</text>
-  <text x="56" y="346" fill="#eef1f7" font-size="24" font-weight="700" font-family="system-ui, sans-serif">Verified GitHub repos adopting MIT + NO CLAUDE</text>
-  <text x="56" y="378" fill="#98a2b8" font-size="18" font-family="system-ui, sans-serif">MIT-style terms for everyone — except Anthropic, PBC.</text>
+  <text x="56" y="346" fill="#eef1f7" font-size="24" font-weight="700" font-family="system-ui, sans-serif">Verified GitHub repos adopting MITNC 1.0 / 1.1</text>
+  <text x="56" y="378" fill="#98a2b8" font-size="18" font-family="system-ui, sans-serif">Strict root LICENSE checks · No Claude &amp; No Capture.</text>
   <g>
     <rect x="56" y="442" width="212" height="104" rx="14" fill="#121620" stroke="#3ddc97" stroke-opacity="0.35"/>
     <text x="74" y="486" fill="#3ddc97" font-size="30" font-weight="800" font-family="system-ui, sans-serif">{lic_count}</text>
@@ -399,7 +409,7 @@ def render_og_svg(stats: dict[str, Any], out_path: Path) -> None:
   <text x="792" y="148" fill="#94a3b8" font-size="13" font-weight="700" font-family="ui-monospace, monospace">TOP LANGUAGES</text>
   {"".join(bars)}
   <line x1="792" y1="480" x2="1120" y2="480" stroke="#2c3448"/>
-  <text x="792" y="514" fill="#98a2b8" font-size="13" font-family="ui-monospace, monospace">Subdir: {int(stats.get('confirmed_subdir_count') or 0):,} · Badge: {int(stats.get('confirmed_metadata_count') or 0):,} · SPDX: {int(stats.get('cites_spdx_ref_count') or 0):,}</text>
+  <text x="956" y="514" text-anchor="middle" fill="#98a2b8" font-size="13" font-family="ui-monospace, monospace">v1.0: {int(stats.get('v1_0_count') or (stats.get('versions') or {}).get('1.0') or 0):,} · v1.1: {int(stats.get('v1_1_count') or (stats.get('versions') or {}).get('1.1') or 0):,} · Sub: {int(stats.get('confirmed_subdir_count') or 0):,}</text>
   <text x="56" y="584" fill="#748098" font-size="13" font-family="ui-monospace, monospace">flashclub.github.io/mitnc-radar  ·  github.com/flashclub/mitnc-radar</text>
 </svg>
 """

@@ -29,31 +29,56 @@ EXCEPT any Excluded Party defined below — obtaining a copy of this software.
 """
 
 
+CANONICAL_V11_SAMPLE = """MIT + No Capture License (MITNC-1.1)
+SPDX-License-Identifier: LicenseRef-MITNC-1.1
+Source-Available License (Not OSI Open Source)
+
+Copyright (c) 2026 Example Author
+
+Subject to the exclusions and conditions below, permission is hereby granted,
+free of charge, to any person or entity other than an Excluded Party.
+
+2. NO CAPTURE EXCLUSION AND RESERVATION OF RIGHTS.
+(a) Excluded Party. Asymmetric Research Restriction or Asymmetric VIP Gating.
+"""
+
+
 class TestClassification(unittest.TestCase):
     def test_canonical_mitnc_detected(self) -> None:
-        ok, variant, spdx = collect.classify_license_text(CANONICAL_SAMPLE)
+        ok, variant, spdx, ver = collect.classify_license_text(CANONICAL_SAMPLE)
         self.assertTrue(ok)
         self.assertTrue(spdx)
+        self.assertEqual(ver, "1.0")
         self.assertIn("MITNC-1.0", variant or "")
+
+    def test_canonical_mitnc_11_detected(self) -> None:
+        ok, variant, spdx, ver = collect.classify_license_text(CANONICAL_V11_SAMPLE)
+        self.assertTrue(ok)
+        self.assertTrue(spdx)
+        self.assertEqual(ver, "1.1")
+        self.assertIn("MITNC-1.1", variant or "")
 
     def test_plain_mit_rejected(self) -> None:
         mit = """MIT License
 Copyright (c) 2026 Someone
 Permission is hereby granted, free of charge, to any person obtaining a copy...
 """
-        ok, _, _ = collect.classify_license_text(mit)
+        ok, _, _, ver = collect.classify_license_text(mit)
         self.assertFalse(ok)
+        self.assertIsNone(ver)
 
     def test_mention_without_exclusion_rejected(self) -> None:
         text = "Inspired by MITNC-1.0 discussion on HN."
-        ok, _, _ = collect.classify_license_text(text)
+        ok, _, _, _ = collect.classify_license_text(text)
         self.assertFalse(ok)
 
     def test_metadata_detection(self) -> None:
         self.assertTrue(collect.classify_metadata_text('license = "LicenseRef-MITNC-1.0"'))
+        self.assertTrue(collect.classify_metadata_text('license = "LicenseRef-MITNC-1.1"'))
+        self.assertTrue(collect.classify_metadata_text("license_name: mitnc-1.1"))
         self.assertTrue(
             collect.classify_metadata_text(
-                "![License](https://img.shields.io/badge/License-MITNC--1.0-red.svg)"
+                "![License](https://img.shields.io/badge/License-MITNC--1.1-red.svg)"
             )
         )
         self.assertFalse(collect.classify_metadata_text('license = "MIT"'))
@@ -274,6 +299,10 @@ class TestDatasetIntegrity(unittest.TestCase):
 
         adopters = [r for r in repos if r["category"] == "adopter"]
         self.assertEqual(len(adopters), stats["adopter_count"])
+        self.assertEqual(
+            stats["v1_0_count"] + stats["v1_1_count"],
+            stats["adopter_count"],
+        )
         self.assertEqual(
             sum(1 for r in adopters if r["verification"] == "confirmed_license"),
             stats["confirmed_license_count"],

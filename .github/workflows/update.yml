@@ -1,4 +1,4 @@
-name: Update MITNC-1.0 Index
+name: Update MITNC Index (1.0 & 1.1)
 
 on:
   schedule:
@@ -36,7 +36,7 @@ jobs:
       - name: Install Pillow for live OG card generation
         run: python3 -m pip install --quiet pillow
 
-      - name: Collect & verify MITNC-1.0 repositories
+      - name: Collect & verify MITNC repositories (1.0 & 1.1)
         env:
           # Optional PAT secret enables higher code-search throughput.
           # Quick scheduled runs use incremental metadata refresh + fast-fail code search
@@ -67,6 +67,6 @@ jobs:
             exit 0
           fi
           COUNT=$(python3 -c 'import json; print(json.load(open("data/stats.json"))["adopter_count"])')
-          git commit -m "chore(data): update MITNC-1.0 index (${COUNT} verified adopters)"
+          git commit -m "chore(data): update MITNC index (${COUNT} verified adopters)"
           git pull --rebase --autostash origin main
           git push
