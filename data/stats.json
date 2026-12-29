@@ -1,80 +1,80 @@
 {
-  "generated_at": "2026-12-28T22:41:18Z",
+  "generated_at": "2026-12-29T07:19:30Z",
   "spec_repo": "the-shop/mitnc",
-  "spec_stars": 25812,
-  "spec_forks": 738,
-  "candidate_count": 10057,
-  "total_verified": 9935,
-  "adopter_count": 9927,
-  "v1_0_count": 8441,
-  "v1_1_count": 1486,
-  "ecosystem_count": 7,
+  "spec_stars": 25917,
+  "spec_forks": 741,
+  "candidate_count": 10247,
+  "total_verified": 10158,
+  "adopter_count": 10149,
+  "v1_0_count": 8557,
+  "v1_1_count": 1592,
+  "ecosystem_count": 8,
   "spec_fork_count": 0,
-  "confirmed_license_count": 9803,
+  "confirmed_license_count": 10022,
   "confirmed_subdir_count": 41,
-  "confirmed_metadata_count": 83,
-  "adopter_total_stars": 308080,
-  "adopter_archived_count": 33,
-  "cites_spdx_ref_count": 9538,
-  "new_adopters_this_run": 250,
+  "confirmed_metadata_count": 86,
+  "adopter_total_stars": 309458,
+  "adopter_archived_count": 36,
+  "cites_spdx_ref_count": 9757,
+  "new_adopters_this_run": 236,
   "token_source": "GITHUB_TOKEN",
-  "code_search_used": true,
+  "code_search_used": false,
   "versions": {
-    "1.0": 8441,
-    "1.1": 1486
+    "1.0": 8557,
+    "1.1": 1592
   },
   "top_languages": [
     {
       "language": "Python",
-      "count": 2725
+      "count": 2788
     },
     {
       "language": "JavaScript",
-      "count": 1438
+      "count": 1475
     },
     {
       "language": "TypeScript",
-      "count": 1130
+      "count": 1150
     },
     {
       "language": "Rust",
-      "count": 717
+      "count": 749
     },
     {
       "language": "Go",
-      "count": 432
+      "count": 439
     },
     {
       "language": "HTML",
-      "count": 421
+      "count": 432
     },
     {
       "language": "C++",
-      "count": 351
+      "count": 356
     },
     {
       "language": "C#",
-      "count": 306
+      "count": 314
     },
     {
       "language": "Java",
-      "count": 248
+      "count": 256
     },
     {
       "language": "Swift",
-      "count": 240
+      "count": 242
     },
     {
       "language": "Kotlin",
-      "count": 231
+      "count": 239
     },
     {
       "language": "Shell",
-      "count": 182
+      "count": 186
     },
     {
       "language": "C",
-      "count": 158
+      "count": 165
     },
     {
       "language": "Jupyter Notebook",
@@ -82,25 +82,25 @@
     },
     {
       "language": "Dart",
-      "count": 65
+      "count": 67
     }
   ],
   "variants": [
     {
       "variant": "MITNC-1.0 (Standard)",
-      "count": 7458
+      "count": 7556
     },
     {
       "variant": "MITNC-1.1 (Standard)",
-      "count": 1388
+      "count": 1488
     },
     {
       "variant": "MITNC-1.0 (Modified)",
-      "count": 544
+      "count": 552
     },
     {
       "variant": "MITNC-1.0 (Reference/Summary)",
-      "count": 151
+      "count": 157
     },
     {
       "variant": "MITNC-1.0 + Dual/Upstream",
@@ -108,30 +108,30 @@
     },
     {
       "variant": "MITNC-1.1 (Modified)",
-      "count": 63
+      "count": 68
     },
     {
       "variant": "MITNC-1.0 (README.md)",
-      "count": 51
+      "count": 53
     },
     {
       "variant": "MITNC-1.0 (Custom Filename)",
-      "count": 41
+      "count": 42
     },
     {
       "variant": "MITNC-1.0 (Subdir/Package)",
-      "count": 40
+      "count": 41
     },
     {
       "variant": "MITNC-1.1 (Reference/Summary)",
-      "count": 17
+      "count": 18
     },
     {
       "variant": "MITNC-1.0 (Badge/Link in LICENSE)",
       "count": 14
     },
     {
-      "variant": "MITNC-1.1 (Custom Filename)",
+      "variant": "MITNC-1.1 (README.md)",
       "count": 6
     },
     {
@@ -139,12 +139,12 @@
       "count": 5
     },
     {
-      "variant": "MITNC-1.1 (README.md)",
+      "variant": "MITNC-1.1 (Custom Filename)",
       "count": 5
     },
     {
       "variant": "MITNC-1.1 + Dual/Upstream",
-      "count": 3
+      "count": 4
     },
     {
       "variant": "MITNC-1.1 (package.json)",
@@ -165,32 +165,29 @@
     {
       "variant": "MITNC-1.0 (Cargo.toml)",
       "count": 1
-    },
-    {
-      "variant": "MITNC-1.1 (Subdir/Package)",
-      "count": 1
     }
   ],
   "by_first_seen_day": {
-    "2026-12-21": 3914,
+    "2026-12-21": 3911,
     "2026-12-22": 911,
-    "2026-12-23": 470,
-    "2026-12-24": 352,
+    "2026-12-23": 469,
+    "2026-12-24": 351,
     "2026-12-25": 338,
-    "2026-12-26": 321,
+    "2026-12-26": 320,
     "2026-12-27": 307,
-    "2026-12-28": 3314
+    "2026-12-28": 3309,
+    "2026-12-29": 233
   },
   "top_created_days": {
-    "2026-12-21": 325,
-    "2026-12-26": 274,
-    "2026-12-22": 272,
+    "2026-12-21": 327,
+    "2026-12-28": 284,
+    "2026-12-26": 281,
+    "2026-12-22": 278,
+    "2026-12-27": 263,
     "2026-12-20": 260,
-    "2026-12-27": 260,
-    "2026-12-28": 257,
-    "2026-12-25": 243,
-    "2026-12-24": 237,
-    "2026-12-23": 234,
-    "2026-12-19": 122
+    "2026-12-25": 250,
+    "2026-12-23": 243,
+    "2026-12-24": 240,
+    "2026-12-19": 129
   }
 }
