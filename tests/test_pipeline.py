@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
 import collect  # noqa: E402
+import generate_analytics  # noqa: E402
 import generate_trends  # noqa: E402
 import render  # noqa: E402
 
@@ -104,6 +105,26 @@ Permission is hereby granted, free of charge, to any person obtaining a copy...
         self.assertFalse(collect.is_real_license_path("src/lib/licenseCheck.ts"))
         self.assertFalse(collect.is_real_license_path("scripts/switch_license.py"))
         self.assertFalse(collect.is_real_license_path("articles/2026/12/19/MIT + NO CLAUDE License (MITNC-1.0).md"))
+
+    def test_previous_license_classification(self) -> None:
+        self.assertEqual(collect.classify_previous_license_text("MIT License\nPermission is hereby granted, free of charge, to any person obtaining a copy"), "MIT")
+        self.assertEqual(collect.classify_previous_license_text("Apache License\nVersion 2.0, January 2004"), "Apache-2.0")
+        self.assertEqual(collect.classify_previous_license_text("GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007"), "GPL-3.0")
+        self.assertEqual(collect.classify_previous_license_text("GNU AFFERO GENERAL PUBLIC LICENSE\nVersion 3"), "AGPL-3.0")
+        self.assertEqual(collect.classify_previous_license_text(CANONICAL_SAMPLE), "MITNC")
+
+    def test_sankey_data_prep(self) -> None:
+        left, right, flows = generate_analytics._prepare_sankey_data(
+            {
+                "migration_flows": [
+                    {"from": "MIT", "to": "MITNC-1.0", "count": 40},
+                    {"from": "Apache-2.0", "to": "MITNC-1.1", "count": 10},
+                ]
+            }
+        )
+        self.assertEqual(sum(v for _, v in left), 50)
+        self.assertEqual(sum(v for _, v in right), 50)
+        self.assertEqual(len(flows), 2)
 
     def test_metadata_query_omits_blobs(self) -> None:
         q = collect.build_graphql_metadata_query(["acme/one", "acme/two"])
@@ -333,8 +354,21 @@ class TestDatasetIntegrity(unittest.TestCase):
             tw = int.from_bytes(traw[16:20], "big")
             th = int.from_bytes(traw[20:24], "big")
             self.assertEqual((tw, th), expected_dims, f"Bad dims for {fname}")
-        for sname in ("trends-adopters.svg", "trends-spec.svg", "trends.svg"):
+        for sname in ("trends-adopters.svg", "trends-spec.svg", "trends.svg", "sankey-migration.svg"):
             self.assertTrue((ROOT / "docs" / sname).exists(), f"Missing {sname}")
+        for aname, expected_dims in (
+            ("sankey-migration.png", (1200, 560)),
+            ("analytics-breakdown.png", (1200, 620)),
+        ):
+            apath = ROOT / "docs" / aname
+            self.assertTrue(apath.exists(), f"Missing {aname}")
+            self.assertGreater(apath.stat().st_size, 10_000)
+            araw = apath.read_bytes()
+            self.assertEqual(araw[:8], b"\x89PNG\r\n\x1a\n")
+            aw = int.from_bytes(araw[16:20], "big")
+            ah = int.from_bytes(araw[20:24], "big")
+            self.assertEqual((aw, ah), expected_dims, f"Bad dims for {aname}")
+        self.assertTrue((ROOT / "docs" / "zh" / "index.html").exists())
 
 
 if __name__ == "__main__":

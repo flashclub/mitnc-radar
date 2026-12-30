@@ -14,6 +14,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
+from generate_analytics import generate_analytics_charts, _prepare_sankey_data  # noqa: E402
 from generate_og import generate_og  # noqa: E402
 from generate_trends import aggregate_daily_history, generate_trends, get_annotation_events  # noqa: E402
 DATA_DIR = ROOT / "data"
@@ -144,7 +145,7 @@ def render_readme_en(payload: dict[str, Any], history: list[dict[str, Any]] | No
 [![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-{v11_count}-orange.svg)](data/repos.json)
 [![LICENSE Verified](https://img.shields.io/badge/LICENSE_verified-{lic_count}-brightgreen.svg)](data/repos.json)
 [![Last Updated](https://img.shields.io/badge/updated-{gen_badge}-blue.svg)](data/stats.json)
-[![Update Schedule](https://img.shields.io/badge/schedule-every_12h-8b5cf6.svg)](.github/workflows/update.yml)
+[![Update Schedule](https://img.shields.io/badge/schedule-every_6h-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ![MITNC Radar Live Stats](docs/og.png)
@@ -174,6 +175,14 @@ Automatically discovered and **GraphQL-verified** directory of public GitHub rep
 > Raw forks of `the-shop/mitnc` ({fmt_int(stats['spec_fork_count'])} filtered) are excluded from adopter totals so the directory reflects genuine projects, not license mirrors.
 
 ---
+
+## License Migration Flow (Sankey)
+
+![MITNC License Migration Sankey](docs/sankey-migration.png)
+
+## Ecosystem Breakdown
+
+![MITNC Ecosystem Breakdown](docs/analytics-breakdown.png)
 
 ## Daily Growth Trends
 
@@ -228,7 +237,7 @@ Browse and search all **{fmt_int(adopter_count)}** repositories in [`docs/index.
    - `confirmed_subdir`: Verified `LICENSE*` file in a subdirectory path returned by Code Search.
    - `confirmed_metadata`: Explicit `LicenseRef-MITNC-1.0` / `MITNC-1.0` declaration in package metadata or official badge in `README.md`.
 3. **Zero-hallucination filtering:** Pure mentions with no license or metadata declaration are dropped; direct forks of `the-shop/mitnc` are excluded from adopter counts.
-4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 12 hours** (UTC `00:17` / `12:17`) via GitHub Actions (and on manual `workflow_dispatch`), using incremental metadata refresh for unchanged `confirmed_license` repos and full 13-blob GraphQL verification for new or newly pushed repos, regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, live Open Graph cards (`docs/og.png`, `docs/og.svg`), and daily trend charts (`docs/trends-adopters.png`, `docs/trends-spec.png`, `docs/trends.png`, and SVG versions).
+4. **Scheduled updates ([`.github/workflows/update.yml`](.github/workflows/update.yml)):** Runs automatically **every 6 hours** via GitHub Actions (and on manual `workflow_dispatch`), using `MITNC_GH_TOKEN` Code Search + incremental metadata refresh (36h verification grace window) + incremental `LICENSE` migration history probing (`data/license_migrations.json`), regenerating `data/`, `README.md`, `README.zh-CN.md`, `docs/index.html`, `docs/zh/index.html`, `docs/og.png`, `docs/sankey-migration.png`, `docs/analytics-breakdown.png`, and trend charts.
    - *Tip for higher Code Search throughput in Actions:* Default `GITHUB_TOKEN` hits strict secondary rate limits (`HTTP 429`) on `/search/code`; scheduled `quick` runs fast-fail when `Retry-After > 60s` so jobs finish cleanly. Add a read-only personal access token as repository secret **`MITNC_GH_TOKEN`** for full sharded Code Search runs (`workflow_dispatch` with `mode=full`).
 
 ## Data Files
@@ -285,7 +294,7 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
 [![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-{v11_count}-orange.svg)](data/repos.json)
 [![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-{lic_count}-brightgreen.svg)](data/repos.json)
 [![更新时间](https://img.shields.io/badge/更新时间-{gen_badge}-blue.svg)](data/stats.json)
-[![自动采集周期](https://img.shields.io/badge/自动采集-每12小时-8b5cf6.svg)](.github/workflows/update.yml)
+[![自动采集周期](https://img.shields.io/badge/自动采集-每6小时-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 ![MITNC Radar Live Stats](docs/og.png)
@@ -315,6 +324,14 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
 > 已自动过滤 `the-shop/mitnc` 的直接 Fork（共 {fmt_int(stats['spec_fork_count'])} 个），避免把协议镜像误计入采纳项目。
 
 ---
+
+## 许可证迁入流向（桑基图）
+
+![MITNC 许可证迁入桑基图](docs/sankey-migration.png)
+
+## 生态结构拆解
+
+![MITNC 生态结构拆解](docs/analytics-breakdown.png)
 
 ## 每日增长趋势
 
@@ -366,7 +383,7 @@ def render_readme_zh(payload: dict[str, Any], history: list[dict[str, Any]] | No
    - **存量复核**：每次运行都会对历史仓库重新核验，避免漏收或误报。
 2. **GraphQL 批量实证核验**：每次批量请求 35 个仓库，直接拉取 `LICENSE`、`LICENSE.md`、`LICENSE.txt`、`LICENSE-MITNC`、`pyproject.toml`、`package.json`、`Cargo.toml`、`README.md` 原文进行判定，并保存直达证据文件的链接。
 3. **自动定时更新（[`.github/workflows/update.yml`](.github/workflows/update.yml)）：**
-   - GitHub Actions **每 12 小时自动运行一次**（UTC `00:17` / `12:17`），采用增量元数据刷新 + 新增/变更库全量核验，有新变更时自动提交并更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、实时 OG 图（`docs/og.png`、`docs/og.svg`）以及独立全宽趋势图（`docs/trends-adopters.png`、`docs/trends-spec.png`、`docs/trends.png` 及 SVG 版）。
+   - GitHub Actions **每 6 小时自动运行一次**，使用 `MITNC_GH_TOKEN` + 增量元数据刷新（36 小时免重复拉取大文件）+ 增量迁入协议历史探测（`data/license_migrations.json`），自动更新 `data/`、`README.md`、`README.zh-CN.md`、`docs/index.html`、`docs/zh/index.html`、`docs/og.png`、`docs/sankey-migration.png`、`docs/analytics-breakdown.png` 与趋势图。
    - *提升 Actions 搜索吞吐提示：* GitHub 默认的 `GITHUB_TOKEN` 在 `/search/code` 上会触发较严格的二级限流（`HTTP 429`）；定时 `quick` 任务会在 `Retry-After > 60s` 时快速跳过以防超时。如需全量分片 Code Search，可在仓库 Secrets 添加只读 PAT **`MITNC_GH_TOKEN`** 并手动触发 `mode=full`。
 
 ## 本地运行
@@ -403,7 +420,7 @@ def build_sparkline_svg(history: list[dict[str, Any]]) -> str:
     )
 
 
-def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
+def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh: bool = False) -> str:
     stats = payload["stats"]
     repos = [r for r in payload["repos"] if r["category"] != "spec_fork"]
     # Slim payload for fast client rendering
@@ -452,6 +469,27 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         for r in daily_days
     ]
     embedded_days_json = json.dumps(slim_days, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    left_sk, right_sk, flows_sk = _prepare_sankey_data(stats)
+    sankey_json = json.dumps(
+        {"left": [{"n": k, "v": v} for k, v in left_sk], "right": [{"n": k, "v": v} for k, v in right_sk], "flows": flows_sk},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
+    cohort_json = json.dumps(
+        {
+            "owners": int(stats.get("unique_owners_count") or 0),
+            "pre": int(stats.get("pre_existing_repos_count") or 0),
+            "new": int(stats.get("new_repos_count") or 0),
+            "v10": int(stats.get("v1_0_count") or 0),
+            "v11": int(stats.get("v1_1_count") or 0),
+            "v10to11": int(stats.get("migrated_v10_to_v11_count") or 0),
+            "probed": int(stats.get("migration_probed_count") or 0),
+            "langs": (stats.get("top_languages") or [])[:8],
+            "created": sorted((stats.get("top_created_days") or {}).items(), key=lambda kv: kv[0])[-12:],
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    ).replace("</", "<\\/")
     spark_svg = build_sparkline_svg(history)
     gen = html.escape(stats["generated_at"])
     gen_display = html.escape(stats["generated_at"].replace("T", " ").replace("Z", " UTC"))
@@ -468,15 +506,29 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         f"Auto-updated every 12 hours."
     )
     og_url = f"https://flashclub.github.io/mitnc-radar/og.png?v={og_ver}"
+    html_lang = "zh-CN" if is_zh else "en"
+    canon_url = "https://flashclub.github.io/mitnc-radar/zh/" if is_zh else "https://flashclub.github.io/mitnc-radar/"
+    asset_prefix = "../" if is_zh else "./"
+    lang_switch_href = "../" if is_zh else "./zh/"
+    lang_switch_label = "English" if is_zh else "中文"
+    if is_zh:
+        og_title = html.escape(f"MITNC Radar — {adopter_fmt} 个已核验 MITNC (1.0 & 1.1) 仓库")
+        og_desc = html.escape(
+            f"GraphQL 逐库核验 {adopter_fmt} 个采用 MITNC 协议的 GitHub 仓库（v1.0: {v10_fmt}，v1.1: {v11_fmt}；"
+            f"根目录 LICENSE 核验 {lic_fmt} 个，累计 Stars {stars_fmt}）。每 6 小时自动更新。"
+        )
 
     return f"""<!doctype html>
-<html lang="en">
+<html lang="{html_lang}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{og_title}</title>
   <meta name="description" content="{og_desc}" />
-  <link rel="canonical" href="https://flashclub.github.io/mitnc-radar/" />
+  <link rel="canonical" href="{canon_url}" />
+  <link rel="alternate" hreflang="en" href="https://flashclub.github.io/mitnc-radar/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://flashclub.github.io/mitnc-radar/zh/" />
+  <link rel="alternate" hreflang="x-default" href="https://flashclub.github.io/mitnc-radar/" />
   <!-- Open Graph (auto-updated every 12 hours) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MITNC Radar" />
@@ -626,23 +678,44 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     .tt-event {{ margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(251, 191, 36, 0.3); color: #fde68a; font-size: 11px; line-height: 1.4; }}
     .chart-note {{ margin-top: 8px; font-size: 11.5px; color: var(--muted); font-family: var(--mono); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; }}
     .chart-note strong {{ color: #fbbf24; font-weight: 600; }}
+    .grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
+    @media (max-width: 860px) {{ .grid-2 {{ grid-template-columns: 1fr; }} }}
+    .sankey-stage {{ position: relative; width: 100%; height: 340px; }}
+    .sankey-stage svg {{ width: 100%; height: 100%; display: block; }}
+    .sankey-path {{ transition: fill-opacity 0.14s ease; cursor: pointer; }}
+    .sankey-path:hover {{ fill-opacity: 0.85 !important; }}
+    .mini-bar-row {{ display: grid; grid-template-columns: 110px 1fr 56px; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; }}
+    .mini-bar-track {{ height: 9px; border-radius: 999px; background: #1e2536; overflow: hidden; }}
+    .mini-bar-fill {{ height: 100%; border-radius: 999px; }}
+    .split-bar {{ display: flex; height: 22px; border-radius: 999px; overflow: hidden; background: #1e2536; margin: 12px 0; gap: 2px; }}
+    .split-seg {{ height: 100%; transition: width 0.25s ease; }}
+    .split-meta {{ display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--muted); }}
+    .split-meta strong {{ color: var(--text); font-family: var(--mono); }}
+    .hist-bars {{ display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; align-items: end; gap: 6px; height: 180px; padding-top: 24px; }}
+    .hist-col {{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }}
+    .hist-val {{ font-size: 10px; font-family: var(--mono); color: var(--muted); }}
+    .hist-bar {{ width: 100%; max-width: 34px; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #3ddc97, #1ea36e); min-height: 4px; transition: filter 0.12s; }}
+    .hist-bar:hover {{ filter: brightness(1.2); }}
+    .hist-lbl {{ font-size: 10px; font-family: var(--mono); color: #7d8aa4; }}
   </style>
 </head>
 <body>
   <div class="wrap">
     <header class="hero">
       <div class="hero-main">
-        <div class="eyebrow"><span class="dot"></span> MITNC 1.0 + 1.1 · Source-Available Tracker · Updated every 12h</div>
+        <div class="eyebrow"><span class="dot"></span> MITNC 1.0 + 1.1 · Source-Available Tracker · Updated every 6h</div>
         <h1>MITNC Radar</h1>
         <p class="subtitle">
-          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting <strong>MITNC-1.0</strong> (<em>MIT + NO CLAUDE</em>) and <strong>MITNC-1.1</strong> (<em>MIT + No Capture</em>). Strict root <code>LICENSE</code> verification, zero fork inflation.
+          Auto-discovered, GraphQL-verified directory of GitHub repositories adopting <strong>MITNC-1.0</strong> (<em>MIT + NO CLAUDE</em>) and <strong>MITNC-1.1</strong> (<em>MIT + No Capture</em>). Real git-history migration audits, zero fork inflation.
         </p>
         <div class="actions">
           <a class="btn btn-primary" href="https://github.com/the-shop/mitnc" target="_blank" rel="noopener">Canonical Spec</a>
           <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.json" target="_blank" rel="noopener">Download JSON</a>
           <a class="btn" href="https://raw.githubusercontent.com/flashclub/mitnc-radar/main/data/repos.csv" target="_blank" rel="noopener">Download CSV</a>
-          <a class="btn" href="./og.png" target="_blank" rel="noopener">Live OG Card</a>
+          <a class="btn" href="{asset_prefix}og.png" target="_blank" rel="noopener">Live OG Card</a>
+          <a class="btn" href="{asset_prefix}sankey-migration.png" target="_blank" rel="noopener">Sankey PNG</a>
           <a class="btn" href="https://github.com/flashclub/mitnc-radar" target="_blank" rel="noopener">GitHub Repo</a>
+          <a class="btn" href="{lang_switch_href}" style="border-color:rgba(255,92,92,0.5);color:#fca5a5;">{lang_switch_label}</a>
         </div>
       </div>
       <div class="hero-counter-card" aria-label="Total verified MITNC repositories">
@@ -685,7 +758,63 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       </div>
     </section>
 
-    <section class="charts-section" aria-label="Daily growth trends">
+    <section class="charts-section" aria-label="Analytics and growth trends">
+      <div class="chart-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-kicker">License Migration Flow · Real Git History Audit (Sankey)</div>
+            <div class="chart-title-row">
+              <span class="chart-headline" id="sankey-headline">Previous OSS → MITNC</span>
+              <span class="chart-delta" id="sankey-badge">Hover any ribbon</span>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i style="background:#60a5fa"></i>MIT</span>
+            <span><i style="background:#fb923c"></i>Apache-2.0</span>
+            <span><i style="background:#34d399"></i>GPL-3.0</span>
+            <span><i style="background:#ff5c5c"></i>MITNC-1.0</span>
+            <span><i style="background:#f59e0b"></i>MITNC-1.1</span>
+          </div>
+        </div>
+        <div class="sankey-stage" id="chart-sankey-wrap">
+          <div class="chart-tooltip" id="tt-sankey"></div>
+        </div>
+        <div class="chart-note">
+          <span id="sankey-note">Probed directly from pre-MITNC root LICENSE commits via GitHub GraphQL.</span>
+          <a href="{asset_prefix}sankey-migration.png" target="_blank" rel="noopener">Download PNG</a>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="chart-card">
+          <div class="chart-kicker">Migrated vs New Repositories</div>
+          <div class="chart-title-row">
+            <span class="chart-headline" id="cohort-owners">{fmt_int(int(stats.get('unique_owners_count') or 0))} owners</span>
+          </div>
+          <div class="split-bar" id="cohort-bar"></div>
+          <div class="split-meta" id="cohort-meta"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-kicker">Version Split (MITNC-1.0 vs 1.1)</div>
+          <div class="chart-title-row">
+            <span class="chart-headline" style="color:#fb923c" id="ver-pct">—</span>
+          </div>
+          <div class="split-bar" id="ver-bar"></div>
+          <div class="split-meta" id="ver-meta"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="chart-card">
+          <div class="chart-kicker">Top Languages</div>
+          <div id="lang-bars"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-kicker">New Repos by Creation Date (UTC)</div>
+          <div class="hist-bars" id="created-hist"></div>
+        </div>
+      </div>
+
       <div class="chart-card">
         <div class="chart-head">
           <div>
@@ -728,8 +857,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
         </div>
         <div class="chart-note">
           <span>Tracks community momentum on the upstream specification repository.</span>
-          <a href="./trends-adopters.png" target="_blank" rel="noopener">PNG: Adopters</a>
-          <a href="./trends-spec.png" target="_blank" rel="noopener">PNG: Spec Stars</a>
+          <a href="{asset_prefix}trends-adopters.png" target="_blank" rel="noopener">PNG: Adopters</a>
+          <a href="{asset_prefix}trends-spec.png" target="_blank" rel="noopener">PNG: Spec Stars</a>
         </div>
       </div>
     </section>
@@ -793,7 +922,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
     </div>
 
     <footer class="footer">
-      <div>Updated every 12h via GitHub Actions · Last run: <code>{gen}</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
+      <div>Updated every 6h via GitHub Actions · Last run: <code>{gen}</code> · <a href="https://github.com/flashclub/mitnc-radar">flashclub/mitnc-radar</a></div>
       <div>Original code &amp; index licensed under <a href="https://github.com/flashclub/mitnc-radar/blob/main/LICENSE">MITNC-1.0</a></div>
     </footer>
   </div>
@@ -801,6 +930,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
   <script>
     const DATA = {embedded_json};
     const DAYS = {embedded_days_json};
+    const SANKEY = {sankey_json};
+    const COHORT = {cohort_json};
     const PAGE_SIZE = 50;
     let page = 1;
 
@@ -1147,6 +1278,130 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]]) -> str:
       svg.addEventListener("pointerleave", hide);
     }}
 
+    const LIC_HEX = {{
+      "MIT": "#60a5fa",
+      "Apache-2.0": "#fb923c",
+      "GPL-3.0": "#34d399",
+      "GPL-2.0": "#2dd4bf",
+      "BSD-3-Clause": "#a78bfa",
+      "BSD-2-Clause": "#c084fc",
+      "AGPL-3.0": "#f472b6",
+      "MPL-2.0": "#facc15",
+      "ISC": "#38bdf8",
+      "MITNC-1.0": "#ff5c5c",
+      "MITNC-1.1": "#fb923c",
+      "Other / Custom": "#94a3b8",
+    }};
+
+    function renderSankey() {{
+      const wrap = document.getElementById("chart-sankey-wrap");
+      const tt = document.getElementById("tt-sankey");
+      const badge = document.getElementById("sankey-badge");
+      const note = document.getElementById("sankey-note");
+      if (!wrap) return;
+      const total = SANKEY.left.reduce((acc, n) => acc + n.v, 0);
+      if (badge) badge.textContent = `${{total.toLocaleString()}} relicensed repos`;
+      if (note) note.textContent = `Real git-history audit across ${{COHORT.probed.toLocaleString()}} probed repos · ${{COHORT.v10to11.toLocaleString()}} verified v1.0 → v1.1 upgrades.`;
+      if (!total || !SANKEY.left.length || !SANKEY.right.length) {{
+        wrap.innerHTML = '<div style="padding:40px;color:var(--muted);font-size:13px;">Migration history probe is running — check back after the next scheduled cycle.</div>';
+        return;
+      }}
+      const svgNS = "http://www.w3.org/2000/svg";
+      const W = 1040, H = 330, barW = 20, leftX = 185, rightX = W - 185 - barW, top = 20, bot = H - 20;
+      const avail = bot - top;
+      const gapL = 10, gapR = 24;
+      const usL = avail - gapL * Math.max(SANKEY.left.length - 1, 0);
+      const usR = avail - gapR * Math.max(SANKEY.right.length - 1, 0);
+      const lPos = {{}}, rPos = {{}}, lOff = {{}}, rOff = {{}}, lTot = {{}}, rTot = {{}};
+      let cy = top;
+      SANKEY.left.forEach((n) => {{
+        const h = Math.max(usL * (n.v / total), 12);
+        lPos[n.n] = [cy, cy + h]; lOff[n.n] = cy; lTot[n.n] = n.v; cy += h + gapL;
+      }});
+      cy = top;
+      SANKEY.right.forEach((n) => {{
+        const h = Math.max(usR * (n.v / total), 24);
+        rPos[n.n] = [cy, cy + h]; rOff[n.n] = cy; rTot[n.n] = n.v; cy += h + gapR;
+      }});
+      const svg = document.createElementNS(svgNS, "svg");
+      svg.setAttribute("viewBox", `0 0 ${{W}} ${{H}}`);
+      svg.style.width = "100%"; svg.style.height = "100%";
+      const mk = (tag, attrs) => {{ const e = document.createElementNS(svgNS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, String(v))); return e; }};
+      SANKEY.flows.forEach((f) => {{
+        if (!lPos[f.from] || !rPos[f.to]) return;
+        const lh = (lPos[f.from][1] - lPos[f.from][0]) * (f.count / Math.max(lTot[f.from], 1));
+        const rh = (rPos[f.to][1] - rPos[f.to][0]) * (f.count / Math.max(rTot[f.to], 1));
+        const y0t = lOff[f.from], y0b = y0t + lh; lOff[f.from] = y0b;
+        const y1t = rOff[f.to], y1b = y1t + rh; rOff[f.to] = y1b;
+        const x0 = leftX + barW, x1 = rightX, mx = (x0 + x1) / 2;
+        const col = LIC_HEX[f.from] || "#94a3b8";
+        const path = mk("path", {{
+          d: `M${{x0}},${{y0t.toFixed(1)}} C${{mx}},${{y0t.toFixed(1)}} ${{mx}},${{y1t.toFixed(1)}} ${{x1}},${{y1t.toFixed(1)}} L${{x1}},${{y1b.toFixed(1)}} C${{mx}},${{y1b.toFixed(1)}} ${{mx}},${{y0b.toFixed(1)}} ${{x0}},${{y0b.toFixed(1)}} Z`,
+          fill: col, "fill-opacity": 0.45, class: "sankey-path"
+        }});
+        path.addEventListener("pointermove", (e) => {{
+          const rect = wrap.getBoundingClientRect();
+          const pct = (f.count / total * 100).toFixed(1);
+          tt.innerHTML = `<div class="tt-date"><span>${{esc(f.from)}} → ${{esc(f.to)}}</span></div><div class="tt-row"><span class="tt-lbl">Repositories</span><span class="tt-val">${{f.count.toLocaleString()}} (${{pct}}%)</span></div>`;
+          tt.classList.add("show");
+          const lx = e.clientX - rect.left + 14;
+          tt.style.left = `${{Math.max(8, Math.min(lx, rect.width - 230))}}px`;
+          tt.style.top = `${{Math.max(8, e.clientY - rect.top - 52)}}px`;
+        }});
+        path.addEventListener("pointerleave", () => tt.classList.remove("show"));
+        svg.appendChild(path);
+      }});
+      SANKEY.left.forEach((n) => {{
+        const [y0, y1] = lPos[n.n], mid = (y0 + y1) / 2, col = LIC_HEX[n.n] || "#94a3b8";
+        svg.appendChild(mk("rect", {{ x: leftX, y: y0.toFixed(1), width: barW, height: Math.max(y1 - y0, 4).toFixed(1), rx: 4, fill: col }}));
+        const t1 = mk("text", {{ x: leftX - 10, y: (mid - 1).toFixed(1), "text-anchor": "end", fill: "#eef1f7", "font-size": 12.5, "font-weight": 700, "font-family": "system-ui, sans-serif" }});
+        t1.textContent = n.n; svg.appendChild(t1);
+        const t2 = mk("text", {{ x: leftX - 10, y: (mid + 13).toFixed(1), "text-anchor": "end", fill: "#94a3b8", "font-size": 10.5, "font-family": "ui-monospace, monospace" }});
+        t2.textContent = `${{n.v.toLocaleString()}} (${{(n.v / total * 100).toFixed(1)}}%)`; svg.appendChild(t2);
+      }});
+      SANKEY.right.forEach((n) => {{
+        const [y0, y1] = rPos[n.n], mid = (y0 + y1) / 2, col = LIC_HEX[n.n] || "#ff5c5c";
+        svg.appendChild(mk("rect", {{ x: rightX, y: y0.toFixed(1), width: barW, height: Math.max(y1 - y0, 8).toFixed(1), rx: 4, fill: col }}));
+        const t1 = mk("text", {{ x: rightX + barW + 10, y: (mid - 1).toFixed(1), fill: "#eef1f7", "font-size": 12.5, "font-weight": 700, "font-family": "system-ui, sans-serif" }});
+        t1.textContent = n.n; svg.appendChild(t1);
+        const t2 = mk("text", {{ x: rightX + barW + 10, y: (mid + 13).toFixed(1), fill: col, "font-size": 10.5, "font-family": "ui-monospace, monospace" }});
+        t2.textContent = `${{n.v.toLocaleString()}} (${{(n.v / total * 100).toFixed(1)}}%)`; svg.appendChild(t2);
+      }});
+      const old = wrap.querySelector("svg"); if (old) old.remove();
+      wrap.insertBefore(svg, tt);
+    }}
+
+    function renderCohortCards() {{
+      const tot = Math.max(COHORT.pre + COHORT.new, 1);
+      const preP = (COHORT.pre / tot * 100).toFixed(1), newP = (COHORT.new / tot * 100).toFixed(1);
+      const cb = document.getElementById("cohort-bar"), cm = document.getElementById("cohort-meta");
+      if (cb) cb.innerHTML = `<div class="split-seg" style="width:${{preP}}%;background:#60a5fa"></div><div class="split-seg" style="width:${{newP}}%;background:#ff5c5c"></div>`;
+      if (cm) cm.innerHTML = `<span><b style="color:#60a5fa">●</b> Pre-existing (&lt; Dec 19): <strong>${{COHORT.pre.toLocaleString()}}</strong> (${{preP}}%)</span><span><b style="color:#ff5c5c">●</b> Created ≥ Dec 19: <strong>${{COHORT.new.toLocaleString()}}</strong> (${{newP}}%)</span>`;
+
+      const vTot = Math.max(COHORT.v10 + COHORT.v11, 1);
+      const v10P = (COHORT.v10 / vTot * 100).toFixed(1), v11P = (COHORT.v11 / vTot * 100).toFixed(1);
+      const vp = document.getElementById("ver-pct"), vb = document.getElementById("ver-bar"), vm = document.getElementById("ver-meta");
+      if (vp) vp.textContent = `${{v11P}}% on v1.1`;
+      if (vb) vb.innerHTML = `<div class="split-seg" style="width:${{v10P}}%;background:#ff5c5c"></div><div class="split-seg" style="width:${{v11P}}%;background:#fb923c"></div>`;
+      if (vm) vm.innerHTML = `<span><b style="color:#ff5c5c">●</b> MITNC-1.0: <strong>${{COHORT.v10.toLocaleString()}}</strong> (${{v10P}}%)</span><span><b style="color:#fb923c">●</b> MITNC-1.1: <strong>${{COHORT.v11.toLocaleString()}}</strong> (${{v11P}}%)</span>`;
+
+      const lb = document.getElementById("lang-bars");
+      if (lb && COHORT.langs.length) {{
+        const maxL = Math.max(...COHORT.langs.map((x) => x.count), 1);
+        const cols = ["#3572A5", "#f1e05a", "#3178c6", "#dea584", "#00ADD8", "#e34c26", "#f34b7d", "#178600"];
+        lb.innerHTML = COHORT.langs.map((x, i) => `<div class="mini-bar-row"><span>${{esc(x.language)}}</span><div class="mini-bar-track"><div class="mini-bar-fill" style="width:${{(x.count/maxL*100).toFixed(1)}}%;background:${{cols[i%cols.length]}}"></div></div><span class="num">${{x.count.toLocaleString()}}</span></div>`).join("");
+      }}
+
+      const ch = document.getElementById("created-hist");
+      if (ch && COHORT.created.length) {{
+        const maxC = Math.max(...COHORT.created.map((x) => x[1]), 1);
+        ch.innerHTML = COHORT.created.map(([day, val]) => `<div class="hist-col" title="${{esc(day)}}: ${{val}} repos"><span class="hist-val">${{val}}</span><div class="hist-bar" style="height:${{Math.max(val/maxC*100, 4).toFixed(1)}}%"></div><span class="hist-lbl">${{esc(day.slice(5))}}</span></div>`).join("");
+      }}
+    }}
+
+    renderSankey();
+    renderCohortCards();
+
     renderInteractiveChart({{
       wrapId: "chart-adopters-wrap",
       tooltipId: "tt-adopters",
@@ -1183,10 +1438,67 @@ def main() -> int:
     history = json.loads(HISTORY_JSON.read_text(encoding="utf-8")) if HISTORY_JSON.exists() else []
 
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    (DOCS_DIR / "zh").mkdir(parents=True, exist_ok=True)
     (ROOT / "README.md").write_text(render_readme_en(payload, history), encoding="utf-8")
     (ROOT / "README.zh-CN.md").write_text(render_readme_zh(payload, history), encoding="utf-8")
-    (DOCS_DIR / "index.html").write_text(render_html(payload, history), encoding="utf-8")
+    (DOCS_DIR / "index.html").write_text(render_html(payload, history, is_zh=False), encoding="utf-8")
+    # Build concise localized Chinese landing page (/zh/) sharing identical live data & interactive charts
+    zh_html = render_html(payload, history, is_zh=True)
+    zh_replacements = [
+        ("MITNC 1.0 + 1.1 · Source-Available Tracker · Updated every 6h", "MITNC 1.0 + 1.1 · 源码可用协议追踪 · 每 6 小时更新"),
+        ("Auto-discovered, GraphQL-verified directory of GitHub repositories adopting <strong>MITNC-1.0</strong> (<em>MIT + NO CLAUDE</em>) and <strong>MITNC-1.1</strong> (<em>MIT + No Capture</em>). Real git-history migration audits, zero fork inflation.", "自动搜集并经 GitHub GraphQL 逐库核验的 <strong>MITNC-1.0</strong>（<em>MIT + NO CLAUDE</em>）与 <strong>MITNC-1.1</strong>（<em>MIT + No Capture</em>）仓库目录。基于真实 Git 历史审计迁入协议，零 Fork 虚增。"),
+        (">Canonical Spec<", ">协议源仓<"),
+        (">Download JSON<", ">下载 JSON<"),
+        (">Download CSV<", ">下载 CSV<"),
+        (">Live OG Card<", ">实时 OG 卡<"),
+        (">Sankey PNG<", ">桑基图 PNG<"),
+        (">GitHub Repo<", ">GitHub 仓库<"),
+        ("Verified MITNC Repositories (1.0 + 1.1)", "已核验 MITNC 仓库总数 (1.0 + 1.1)"),
+        (">Verified Adopters<", ">已核验采纳仓库<"),
+        (">Root LICENSE Verified<", ">根目录 LICENSE 核验<"),
+        (">the-shop/mitnc Stars<", ">源协议仓库 Stars<"),
+        (">Ecosystem &amp; Trackers<", ">生态与追踪工具<"),
+        (">Last Verified (UTC)<", ">最近核验时间 (UTC)<"),
+        ("License Migration Flow · Real Git History Audit (Sankey)", "许可证迁入流向 · 真实 Git 历史审计（桑基图）"),
+        (">Previous OSS → MITNC<", ">原开源协议 → MITNC<"),
+        (">Hover any ribbon<", ">悬停查看迁入明细<"),
+        (">Download PNG<", ">下载 PNG<"),
+        (">Migrated vs New Repositories<", ">老仓改协议 vs 新建仓库<"),
+        (">Version Split (MITNC-1.0 vs 1.1)<", ">协议版本占比 (1.0 vs 1.1)<"),
+        (">Top Languages<", ">热门编程语言<"),
+        (">New Repos by Creation Date (UTC)<", ">按创建日期统计新仓 (UTC)<"),
+        ("Verified Adopters · Daily Snapshot (UTC)", "已核验采纳趋势 · 每日快照 (UTC)"),
+        ("Canonical Spec Stars · the-shop/mitnc (UTC)", "源协议仓库 Stars 走势 (UTC)"),
+        ("<strong>*2026-12-28 dashed jump:</strong> added MITNC-1.1 (+1,351) &amp; sharded Code Search backfill (not a single-day organic surge).", "<strong>*2026-12-28 黄色虚线跃升：</strong>新增 MITNC-1.1（+1,351）并执行分片 Code Search 历史回填，非单日自然暴增。"),
+        ("Hover chart for exact daily breakdown", "悬停查看每日精确数据"),
+        ("Search repos, descriptions, topics, languages…", "搜索仓库名、描述、topic、语言…"),
+        (">Adopters only<", ">仅采纳项目<"),
+        (">All categories<", ">全部类别<"),
+        (">Ecosystem<", ">生态工具<"),
+        (">Canonical spec<", ">协议源仓<"),
+        (">All versions<", ">全部版本<"),
+        (">All checks<", ">全部核验级别<"),
+        (">Root LICENSE<", ">根目录 LICENSE<"),
+        (">Subdir LICENSE<", ">子目录 LICENSE<"),
+        (">Metadata / badge<", ">元数据/徽章<"),
+        (">All languages<", ">全部语言<"),
+        (">Sort: Stars<", ">按 Stars 排序<"),
+        (">Sort: Created<", ">按创建时间<"),
+        (">Sort: Updated<", ">按最近更新<"),
+        (">Sort: Indexed<", ">按首次收录<"),
+        (">Previous<", ">上一页<"),
+        (">Next<", ">下一页<"),
+        (">Repository / Description<", ">仓库 / 简介<"),
+        (">Language<", ">语言<"),
+        (">Verification<", ">核验级别<"),
+        (">Evidence / Date<", ">证据 / 日期<"),
+        ("Note: Because it excludes specific parties/conduct, MITNC is source-available (not OSI Open Source).", "注：因排除特定公司或行为，MITNC 属于源码可用协议（Source-Available），非 OSI 开源协议。"),
+    ]
+    for old_s, new_s in zh_replacements:
+        zh_html = zh_html.replace(old_s, new_s)
+    (DOCS_DIR / "zh" / "index.html").write_text(zh_html, encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
+    analytics = generate_analytics_charts(payload["stats"])
     png_path, svg_path = generate_og(payload["stats"])
     trends = generate_trends(history, payload["stats"])
     # Clean up redundant data copies inside docs/ to keep git history compact
@@ -1196,9 +1508,11 @@ def main() -> int:
             stale.unlink()
 
     print(
-        f"Rendered README.md, README.zh-CN.md, docs/index.html, {png_path.name} ({png_path.stat().st_size:,} B), "
-        f"{svg_path.name}, {trends['adopters_png'].name} ({trends['adopters_png'].stat().st_size:,} B), "
-        f"{trends['spec_png'].name} ({trends['spec_png'].stat().st_size:,} B), and {trends['trends_png'].name} "
+        f"Rendered README.md, README.zh-CN.md, docs/index.html, docs/zh/index.html, "
+        f"{png_path.name} ({png_path.stat().st_size:,} B), {analytics['sankey_png'].name} ({analytics['sankey_png'].stat().st_size:,} B), "
+        f"{analytics['breakdown_png'].name} ({analytics['breakdown_png'].stat().st_size:,} B), "
+        f"{trends['adopters_png'].name} ({trends['adopters_png'].stat().st_size:,} B), and "
+        f"{trends['spec_png'].name} ({trends['spec_png'].stat().st_size:,} B) "
         f"({payload['stats']['adopter_count']} verified adopters)."
     )
     return 0

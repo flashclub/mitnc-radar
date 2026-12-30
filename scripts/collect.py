@@ -624,18 +624,23 @@ def discover_via_code_search(
 
     log(f"Running code search (mode={mode})...")
     if mode == "full":
-        discover_via_code_search_sharded(client, candidates, '"MITNC-1.1" filename:LICENSE', max_requests=25)
-        discover_via_code_search_sharded(client, candidates, '"MITNC-1.0" filename:LICENSE', max_requests=45)
-        for extra_q in CODE_SEARCH_LICENSE_QUERIES:
-            if extra_q in ('"MITNC-1.1" filename:LICENSE', '"MITNC-1.0" filename:LICENSE'):
-                continue
+        discover_via_code_search_sharded(client, candidates, '"MITNC-1.1" filename:LICENSE', max_requests=18)
+        discover_via_code_search_sharded(client, candidates, '"MITNC-1.0" filename:LICENSE', max_requests=25)
+        for extra_q in (
+            '"LicenseRef-MITNC-1.1" filename:LICENSE',
+            '"MIT + NO CLAUDE" filename:LICENSE',
+        ):
             if not client.code_search_available:
                 break
-            _fetch_code_search_query(client, extra_q, candidates, f"code_search:{extra_q}", max_pages=3)
-        for supp_q in CODE_SEARCH_SUPPLEMENTAL_QUERIES:
+            _fetch_code_search_query(client, extra_q, candidates, f"code_search:{extra_q}", max_pages=2)
+        for supp_q in (
+            '"MITNC-1.1" filename:pyproject.toml',
+            '"MITNC-1.0" filename:pyproject.toml',
+            '"img.shields.io/badge/License-MITNC"',
+        ):
             if not client.code_search_available:
                 break
-            _fetch_code_search_query(client, supp_q, candidates, f"code_search:{supp_q}", max_pages=3)
+            _fetch_code_search_query(client, supp_q, candidates, f"code_search:{supp_q}", max_pages=2)
     else:
         for q in (
             '"MITNC-1.1" filename:LICENSE',
@@ -859,6 +864,7 @@ def verify_candidates_graphql(
         reused = 0
         requeued = 0
         carried_on_err = 0
+        recheck_grace_sec = 36 * 3600  # Avoid hammering 1,500+ pushed repos every single run
 
         for start in range(0, len(fast_candidates), metadata_batch_size):
             batch = fast_candidates[start : start + metadata_batch_size]
@@ -888,29 +894,43 @@ def verify_candidates_graphql(
                     continue
                 full_name = node["nameWithOwner"]
                 default_branch = (node.get("defaultBranchRef") or {}).get("name") or "main"
-                if (
-                    prev
-                    and node.get("pushedAt") == prev.get("pushed_at")
-                    and default_branch == prev.get("default_branch")
+                # Fast-path: unchanged push/branch OR recently verified within grace window (still refreshes stars!)
+                recently_verified = False
+                if prev and prev.get("last_verified_at") and default_branch == prev.get("default_branch"):
+                    try:
+                        lv_dt = dt.datetime.fromisoformat(str(prev["last_verified_at"]).replace("Z", "+00:00"))
+                        age_sec = (dt.datetime.now(dt.timezone.utc) - lv_dt).total_seconds()
+                        recently_verified = age_sec < recheck_grace_sec
+                    except Exception:
+                        recently_verified = False
+                if prev and default_branch == prev.get("default_branch") and (
+                    node.get("pushedAt") == prev.get("pushed_at") or recently_verified
                 ):
                     cand = candidates.get(requested_name.lower()) or candidates.get(full_name.lower()) or {
                         "sources": prev.get("sources") or [],
                         "evidence_paths": [],
                     }
-                    verified.append(
-                        _build_record_from_node(
-                            node,
-                            cand,
-                            prev,
-                            verification_status=prev["verification"],
-                            evidence_path=prev.get("evidence_path"),
-                            variant=prev.get("license_variant"),
-                            license_version=infer_record_version(prev),
-                            cites_spdx=bool(prev.get("cites_spdx_ref")),
-                            copyright_holder=prev.get("copyright_holder"),
-                            now=now,
-                        )
+                    # Preserve original last_verified_at when skipping blob check so grace window ages accurately
+                    keep_ts = prev.get("last_verified_at") or now
+                    rec = _build_record_from_node(
+                        node,
+                        cand,
+                        prev,
+                        verification_status=prev["verification"],
+                        evidence_path=prev.get("evidence_path"),
+                        variant=prev.get("license_variant"),
+                        license_version=infer_record_version(prev),
+                        cites_spdx=bool(prev.get("cites_spdx_ref")),
+                        copyright_holder=prev.get("copyright_holder"),
+                        now=keep_ts,
                     )
+                    if prev.get("prev_license"):
+                        rec["prev_license"] = prev["prev_license"]
+                    if prev.get("adopted_at"):
+                        rec["adopted_at"] = prev["adopted_at"]
+                    if prev.get("upgraded_from_10"):
+                        rec["upgraded_from_10"] = True
+                    verified.append(rec)
                     reused += 1
                 else:
                     full_verify_names.append(full_name)
@@ -924,17 +944,29 @@ def verify_candidates_graphql(
     else:
         full_verify_names = names
 
-    log(f"Verifying {len(full_verify_names)} candidate repositories via full GraphQL (batch_size={batch_size})...")
+    # Deduplicate full_verify_names while preserving priority order
+    seen_full: set[str] = set()
+    dedup_full: list[str] = []
+    for fn in full_verify_names:
+        k = fn.lower()
+        if k not in seen_full:
+            seen_full.add(k)
+            dedup_full.append(fn)
+    full_verify_names = dedup_full
 
-    for start in range(0, len(full_verify_names), batch_size):
-        batch = full_verify_names[start : start + batch_size]
+    # Keep full blob batch size tight (15 repos/request) to avoid GitHub GraphQL 502/504 timeouts
+    effective_batch_size = min(batch_size, 15) if incremental else min(batch_size, 20)
+    log(f"Verifying {len(full_verify_names)} candidate repositories via full GraphQL (batch_size={effective_batch_size})...")
+
+    for start in range(0, len(full_verify_names), effective_batch_size):
+        batch = full_verify_names[start : start + effective_batch_size]
         query = build_graphql_batch_query(batch)
         res = client.graphql(query)
         if not res or not isinstance(res.get("data"), dict):
             # Fallback: try smaller chunks to isolate problematic repo names
-            log(f"  Batch {start}..{start + len(batch)} failed; retrying in chunks of 10")
-            for sub_start in range(0, len(batch), 10):
-                sub = batch[sub_start : sub_start + 10]
+            log(f"  Batch {start}..{start + len(batch)} failed; retrying in chunks of 5")
+            for sub_start in range(0, len(batch), 5):
+                sub = batch[sub_start : sub_start + 5]
                 sub_res = client.graphql(build_graphql_batch_query(sub))
                 if sub_res and isinstance(sub_res.get("data"), dict):
                     _process_graphql_batch(sub, sub_res["data"], candidates, existing_by_key, verified, now)
@@ -945,8 +977,8 @@ def verify_candidates_graphql(
                             verified.append(dict(prev))
             continue
         _process_graphql_batch(batch, res["data"], candidates, existing_by_key, verified, now)
-        if (start // batch_size) % 10 == 0 or start + batch_size >= len(full_verify_names):
-            log(f"  Verified {min(start + batch_size, len(full_verify_names))}/{len(full_verify_names)} (kept={len(verified)})")
+        if (start // effective_batch_size) % 15 == 0 or start + effective_batch_size >= len(full_verify_names):
+            log(f"  Verified {min(start + effective_batch_size, len(full_verify_names))}/{len(full_verify_names)} (kept={len(verified)})")
 
     return verified
 
@@ -1100,6 +1132,213 @@ def deduplicate_and_sort(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return out
 
 
+# Lightweight root LICENSE history + previous-license classification (for Sankey migration chart)
+PREV_LICENSE_CACHE = DATA_DIR / "license_migrations.json"
+
+PREV_LICENSE_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("Apache-2.0", re.compile(r"apache\s+license.{0,40}version\s+2\.0|apache-2\.0", re.IGNORECASE | re.DOTALL)),
+    ("AGPL-3.0", re.compile(r"gnu\s+affero\s+general\s+public\s+license", re.IGNORECASE)),
+    ("LGPL", re.compile(r"gnu\s+lesser\s+general\s+public\s+license", re.IGNORECASE)),
+    ("GPL-3.0", re.compile(r"gnu\s+general\s+public\s+license.{0,50}version\s+3", re.IGNORECASE | re.DOTALL)),
+    ("GPL-2.0", re.compile(r"gnu\s+general\s+public\s+license.{0,50}version\s+2", re.IGNORECASE | re.DOTALL)),
+    ("MPL-2.0", re.compile(r"mozilla\s+public\s+license.{0,40}2\.0", re.IGNORECASE | re.DOTALL)),
+    ("BSD-3-Clause", re.compile(r"neither\s+the\s+name\s+of|bsd\s+3-clause", re.IGNORECASE)),
+    ("BSD-2-Clause", re.compile(r"redistribution\s+and\s+use\s+in\s+source\s+and\s+binary\s+forms", re.IGNORECASE)),
+    ("ISC", re.compile(r"isc\s+license|permission\s+to\s+use,\s+copy,\s+modify,\s+and/or\s+distribute\s+this\s+software\s+for\s+any\s+purpose", re.IGNORECASE)),
+    ("Unlicense", re.compile(r"this\s+is\s+free\s+and\s+unencumbered\s+software\s+released\s+into\s+the\s+public\s+domain", re.IGNORECASE)),
+    ("CC0-1.0", re.compile(r"cc0\s+1\.0\s+universal|creative\s+commons\s+zero", re.IGNORECASE)),
+    ("CC-BY", re.compile(r"creative\s+commons\s+attribution", re.IGNORECASE)),
+    ("MulanPSL-2.0", re.compile(r"mulan\s+permissive\s+software\s+license", re.IGNORECASE)),
+    ("MIT", re.compile(r"mit\s+license|permission\s+is\s+hereby\s+granted,\s+free\s+of\s+charge,\s+to\s+any\s+person\s+obtaining\s+a\s+copy", re.IGNORECASE)),
+]
+
+
+def classify_previous_license_text(text: str | None) -> str:
+    """Classify the pre-MITNC LICENSE blob text into a normalized license bucket."""
+    if not text or not text.strip():
+        return "None / New"
+    # Skip MITNC itself if we accidentally hit an older MITNC revision
+    is_mitnc, _, _, _ = classify_license_text(text)
+    if is_mitnc:
+        return "MITNC"
+    for label, pat in PREV_LICENSE_PATTERNS:
+        if pat.search(text):
+            return label
+    return "Other / Custom"
+
+
+def build_graphql_migration_history_query(items: list[tuple[str, str]]) -> str:
+    """Fetch recent commit history of root license file (no blobs yet — fast)."""
+    fragments: list[str] = []
+    for idx, (full_name, evidence_path) in enumerate(items):
+        owner, name = full_name.split("/", 1)
+        path_esc = json.dumps(evidence_path)
+        fragments.append(
+            f"""r{idx}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{
+  nameWithOwner
+  defaultBranchRef {{
+    target {{
+      ... on Commit {{
+        history(first: 6, path: {path_esc}) {{
+          nodes {{ oid committedDate messageHeadline }}
+        }}
+      }}
+    }}
+  }}
+}}"""
+        )
+    return "query {\n" + "\n".join(fragments) + "\n}"
+
+
+def build_graphql_blob_at_oid_query(items: list[tuple[str, str, str]]) -> str:
+    """Fetch text of evidence_path at specific commit oid (for pre-MITNC license detection)."""
+    fragments: list[str] = []
+    for idx, (full_name, oid, evidence_path) in enumerate(items):
+        owner, name = full_name.split("/", 1)
+        expr = json.dumps(f"{oid}:{evidence_path}")
+        fragments.append(
+            f"""r{idx}: repository(owner: {json.dumps(owner)}, name: {json.dumps(name)}) {{
+  obj: object(expression: {expr}) {{ ... on Blob {{ text }} }}
+}}"""
+        )
+    return "query {\n" + "\n".join(fragments) + "\n}"
+
+
+def load_migration_cache() -> dict[str, dict[str, Any]]:
+    if not PREV_LICENSE_CACHE.exists():
+        return {}
+    try:
+        raw = json.loads(PREV_LICENSE_CACHE.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_migration_cache(cache: dict[str, dict[str, Any]]) -> None:
+    PREV_LICENSE_CACHE.write_text(
+        json.dumps(cache, separators=(",", ":"), ensure_ascii=False, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def enrich_license_migrations(
+    client: GitHubClient,
+    records: list[dict[str, Any]],
+    *,
+    max_probe: int = 800,
+    time_budget_sec: float = 180.0,
+) -> dict[str, dict[str, Any]]:
+    """Incrementally resolve previous LICENSE and adoption date for confirmed_license adopters."""
+    cache = load_migration_cache()
+    start_ts = time.time()
+
+    # Apply cached fields first
+    to_probe: list[tuple[int, int, str, str]] = []
+    for r in records:
+        if r.get("category") != "adopter" or r.get("verification") != "confirmed_license":
+            continue
+        k = r["full_name"].lower()
+        cached = cache.get(k)
+        if cached:
+            r["prev_license"] = cached.get("prev")
+            r["adopted_at"] = cached.get("adopted_at")
+            if cached.get("upgraded_from_10"):
+                r["upgraded_from_10"] = True
+            continue
+        ep = r.get("evidence_path") or "LICENSE"
+        is_pre_existing = 0 if (r.get("created_at") or "") < "2026-12-19" else 1
+        to_probe.append((is_pre_existing, -int(r.get("stars") or 0), r["full_name"], ep))
+
+    # Prioritize pre-existing high-star repos first for highest-signal Sankey data
+    to_probe.sort()
+    batch_items = [(fn, ep) for _, _, fn, ep in to_probe[:max_probe]]
+    if not batch_items:
+        return cache
+
+    log(f"Probing LICENSE migration history for {len(batch_items)} repos (cached={len(cache)}, remaining={len(to_probe) - len(batch_items)})...")
+    by_key = {r["full_name"].lower(): r for r in records}
+
+    # Step 1: fetch commit history (40 repos/batch)
+    blob_requests: list[tuple[str, str, str, str | None, bool]] = []  # (fn, hist_oid, ep, latest_date, upgraded_from_10)
+    for start in range(0, len(batch_items), 40):
+        if time.time() - start_ts > time_budget_sec:
+            log("  Migration probe time budget reached; will continue next run.")
+            break
+        chunk = batch_items[start : start + 40]
+        res = client.graphql(build_graphql_migration_history_query(chunk))
+        if not res or not isinstance(res.get("data"), dict):
+            continue
+        data = res["data"]
+        for idx, (fn, ep) in enumerate(chunk):
+            node = data.get(f"r{idx}") or {}
+            target = ((node.get("defaultBranchRef") or {}).get("target") or {})
+            hist = ((target.get("history") or {}).get("nodes") or [])
+            if not hist:
+                continue
+            k = fn.lower()
+            rec = by_key.get(k)
+            if not rec:
+                continue
+            # Identify earliest MITNC-looking commit vs pre-MITNC commit
+            adopted_at = hist[0].get("committedDate")
+            upgraded_from_10 = False
+            # Scan commit headlines from newest to oldest
+            mitnc_start_idx = 0
+            for i, c in enumerate(hist):
+                hl = str(c.get("messageHeadline") or "")
+                if re.search(r"mitnc|no[\s_-]*claude|no[\s_-]*capture", hl, re.IGNORECASE):
+                    adopted_at = c.get("committedDate")
+                    mitnc_start_idx = i
+                    if re.search(r"1\.0|no[\s_-]*claude", hl, re.IGNORECASE) and rec.get("license_version") == "1.1":
+                        upgraded_from_10 = True
+                elif i > 0:
+                    break
+            # Pick the commit right before the MITNC commit (or oldest fetched if still MITNC)
+            prev_idx = mitnc_start_idx + 1
+            if prev_idx < len(hist):
+                blob_requests.append((fn, hist[prev_idx]["oid"], ep, adopted_at, upgraded_from_10))
+            else:
+                # Repo started directly with this single LICENSE commit
+                created = rec.get("created_at") or ""
+                prev_label = "No prior LICENSE" if created >= "2026-12-19" else "Initial commit"
+                entry = {"prev": prev_label, "adopted_at": adopted_at, "upgraded_from_10": upgraded_from_10}
+                cache[k] = entry
+                rec["prev_license"] = prev_label
+                rec["adopted_at"] = adopted_at
+                if upgraded_from_10:
+                    rec["upgraded_from_10"] = True
+
+    # Step 2: fetch pre-MITNC LICENSE blob texts (30 repos/batch)
+    for start in range(0, len(blob_requests), 30):
+        if time.time() - start_ts > time_budget_sec:
+            break
+        chunk = blob_requests[start : start + 30]
+        res = client.graphql(build_graphql_blob_at_oid_query([(fn, oid, ep) for fn, oid, ep, _, _ in chunk]))
+        if not res or not isinstance(res.get("data"), dict):
+            continue
+        data = res["data"]
+        for idx, (fn, oid, ep, adopted_at, upgraded_from_10) in enumerate(chunk):
+            node = data.get(f"r{idx}") or {}
+            text = ((node.get("obj") or {}).get("text") or "")
+            prev_label = classify_previous_license_text(text)
+            if prev_label == "MITNC":
+                upgraded_from_10 = True
+                prev_label = "MITNC-1.0"
+            k = fn.lower()
+            entry = {"prev": prev_label, "adopted_at": adopted_at, "upgraded_from_10": upgraded_from_10}
+            cache[k] = entry
+            rec = by_key.get(k)
+            if rec:
+                rec["prev_license"] = prev_label
+                rec["adopted_at"] = adopted_at
+                if upgraded_from_10:
+                    rec["upgraded_from_10"] = True
+
+    save_migration_cache(cache)
+    log(f"  Migration cache updated: total={len(cache)} entries.")
+    return cache
+
+
 def compute_stats(
     records: list[dict[str, Any]],
     existing_keys: set[str],
@@ -1126,6 +1365,31 @@ def compute_stats(
         if r["full_name"].lower() not in existing_keys
     ]
 
+    # Migration & cohort aggregates (unique owners, new vs migrated, previous license flow)
+    owner_set = {r["full_name"].split("/", 1)[0].lower() for r in adopters if "/" in r["full_name"]}
+    pre_existing_count = sum(1 for r in adopters if (r.get("created_at") or "") < "2026-12-19")
+    new_repo_count = len(adopters) - pre_existing_count
+    prev_lic_counter = Counter(
+        r["prev_license"] for r in adopters if r.get("prev_license") and r["prev_license"] not in ("None / New",)
+    )
+    migrated_v10_to_v11 = sum(1 for r in adopters if r.get("upgraded_from_10"))
+    # Adoption day histogram (from real adopted_at commit date where probed)
+    adopted_day_counter = Counter(
+        str(r["adopted_at"])[:10] for r in adopters if r.get("adopted_at") and str(r["adopted_at"])[:10] >= "2026-12-18"
+    )
+    # Sankey flow links: prev_license -> current license_version
+    flow_counter: Counter[tuple[str, str]] = Counter()
+    for r in adopters:
+        prev_l = r.get("prev_license")
+        if not prev_l or prev_l == "None / New":
+            continue
+        tgt = f"MITNC-{infer_record_version(r)}"
+        flow_counter[(prev_l, tgt)] += 1
+    migration_flows = [
+        {"from": src, "to": tgt, "count": cnt}
+        for (src, tgt), cnt in flow_counter.most_common()
+    ]
+
     return {
         "generated_at": now,
         "spec_repo": SPEC_REPO,
@@ -1134,6 +1398,11 @@ def compute_stats(
         "candidate_count": candidate_count,
         "total_verified": len(active_all),
         "adopter_count": len(adopters),
+        "unique_owners_count": len(owner_set),
+        "pre_existing_repos_count": pre_existing_count,
+        "new_repos_count": new_repo_count,
+        "migrated_v10_to_v11_count": migrated_v10_to_v11,
+        "migration_probed_count": sum(1 for r in adopters if r.get("prev_license")),
         "v1_0_count": version_counter.get("1.0", 0),
         "v1_1_count": version_counter.get("1.1", 0),
         "ecosystem_count": len(ecosystem),
@@ -1151,6 +1420,12 @@ def compute_stats(
             "1.0": version_counter.get("1.0", 0),
             "1.1": version_counter.get("1.1", 0),
         },
+        "prev_licenses": [
+            {"license": lic, "count": cnt}
+            for lic, cnt in prev_lic_counter.most_common()
+        ],
+        "migration_flows": migration_flows,
+        "by_adopted_day": dict(sorted(adopted_day_counter.items())),
         "top_languages": [
             {"language": lang, "count": count}
             for lang, count in lang_counter.most_common(15)
@@ -1281,6 +1556,7 @@ def main() -> int:
     parser.add_argument("--skip-repo-search", action="store_true")
     parser.add_argument("--incremental", action="store_true", help="Only re-fetch license blobs for new/changed repos.")
     parser.add_argument("--full-reverify", action="store_true", help="Force full 13-blob GraphQL re-verification for every repo.")
+    parser.add_argument("--probe-migrations", type=int, default=400, help="Max repos to probe for previous LICENSE history per run (0 to skip).")
     args = parser.parse_args()
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
@@ -1289,9 +1565,14 @@ def main() -> int:
         log("ERROR: No GitHub token found. Set MITNC_GH_TOKEN, GITHUB_TOKEN, or run `gh auth login`.")
         return 1
 
+    existing_by_key, candidates = load_existing()
+    existing_keys = set(existing_by_key.keys())
+
     mode = args.mode
     if mode == "auto":
-        mode = "full" if token_source in ("MITNC_GH_TOKEN", "gh_cli") else "quick"
+        # Default scheduled runs use fast incremental discovery even when MITNC_GH_TOKEN is present,
+        # while still querying Code Search for fresh candidates (never spending 45m re-sharding).
+        mode = "quick" if (args.incremental and bool(existing_by_key)) else ("full" if token_source in ("MITNC_GH_TOKEN", "gh_cli") else "quick")
 
     log(f"Starting MITNC (1.0 & 1.1) collection (mode={mode}, token_source={token_source})")
     client = GitHubClient(token)
@@ -1300,8 +1581,6 @@ def main() -> int:
     if args.skip_code_search:
         client.code_search_available = False
 
-    existing_by_key, candidates = load_existing()
-    existing_keys = set(existing_by_key.keys())
     incremental = (args.incremental or (mode == "quick" and bool(existing_by_key))) and not args.full_reverify
     log(f"Loaded {len(existing_by_key)} existing records and {len(candidates)} seeded candidates (incremental={incremental}).")
 
@@ -1325,6 +1604,8 @@ def main() -> int:
         incremental=incremental,
     )
     verified = deduplicate_and_sort(verified)
+    if args.probe_migrations > 0:
+        enrich_license_migrations(client, verified, max_probe=args.probe_migrations)
     stats = compute_stats(
         verified,
         existing_keys=existing_keys,

@@ -446,7 +446,7 @@ def _render_single_chart_png(
     draw = ImageDraw.Draw(img)
     draw.text((40 * SCALE, 32 * SCALE), title, font=fonts["title"], fill=(241, 245, 249, 255))
     gen = str(stats.get("generated_at") or "").replace("T", " ").replace("Z", "")[:16]
-    right_hdr = f"UPDATED {gen} UTC  ·  EVERY 12H"
+    right_hdr = f"UPDATED {gen} UTC  ·  EVERY 6H"
     rb = draw.textbbox((0, 0), right_hdr, font=fonts["eyebrow"])
     draw.text((cw - 40 * SCALE - (rb[2] - rb[0]), 38 * SCALE), right_hdr, font=fonts["eyebrow"], fill=(148, 163, 184, 255))
 
@@ -491,7 +491,7 @@ def render_trends_png(days: list[dict[str, Any]], stats: dict[str, Any], out_pat
     draw = ImageDraw.Draw(img)
     draw.text((40 * SCALE, 30 * SCALE), "MITNC Radar · Daily Growth Trends (UTC)", font=fonts["title"], fill=(241, 245, 249, 255))
     gen = str(stats.get("generated_at") or "").replace("T", " ").replace("Z", "")[:16]
-    right_hdr = f"UPDATED {gen} UTC  ·  EVERY 12H"
+    right_hdr = f"UPDATED {gen} UTC  ·  EVERY 6H"
     rb = draw.textbbox((0, 0), right_hdr, font=fonts["eyebrow"])
     draw.text((cw - 40 * SCALE - (rb[2] - rb[0]), 36 * SCALE), right_hdr, font=fonts["eyebrow"], fill=(148, 163, 184, 255))
 
@@ -667,7 +667,7 @@ def _render_single_chart_svg(
   <rect width="{CHART_W}" height="{CHART_H}" fill="#0b0d12"/>
   <rect x="16" y="16" width="{CHART_W - 32}" height="{CHART_H - 32}" rx="20" fill="none" stroke="#2c3448" stroke-width="1.5"/>
   <text x="40" y="52" fill="#f1f5f9" font-size="22" font-weight="800" font-family="system-ui, sans-serif">{html.escape(title)}</text>
-  <text x="{CHART_W - 40}" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED {gen} · EVERY 12H</text>
+  <text x="{CHART_W - 40}" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED {gen} · EVERY 6H</text>
   {body}
   <text x="40" y="{CHART_H - 32}" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">{html.escape(foot_left)}</text>
   <text x="{CHART_W - 40}" y="{CHART_H - 32}" text-anchor="end" fill="#68748c" font-size="12" font-family="ui-monospace, monospace">data/history.json</text>
