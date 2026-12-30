@@ -1,77 +1,77 @@
 {
-  "generated_at": "2026-12-30T07:47:04Z",
+  "generated_at": "2026-12-30T19:44:21Z",
   "spec_repo": "the-shop/mitnc",
-  "spec_stars": 26186,
-  "spec_forks": 751,
-  "candidate_count": 10649,
-  "total_verified": 10509,
-  "adopter_count": 10500,
-  "unique_owners_count": 4954,
-  "pre_existing_repos_count": 7662,
-  "new_repos_count": 2838,
-  "migrated_v10_to_v11_count": 30,
-  "migration_probed_count": 996,
-  "v1_0_count": 8682,
-  "v1_1_count": 1818,
+  "spec_stars": 26303,
+  "spec_forks": 758,
+  "candidate_count": 10877,
+  "total_verified": 10751,
+  "adopter_count": 10742,
+  "unique_owners_count": 5105,
+  "pre_existing_repos_count": 7743,
+  "new_repos_count": 2999,
+  "migrated_v10_to_v11_count": 45,
+  "migration_probed_count": 1394,
+  "v1_0_count": 8773,
+  "v1_1_count": 1969,
   "ecosystem_count": 8,
   "spec_fork_count": 0,
-  "confirmed_license_count": 10366,
-  "confirmed_subdir_count": 43,
-  "confirmed_metadata_count": 91,
-  "adopter_total_stars": 313201,
-  "adopter_archived_count": 40,
-  "cites_spdx_ref_count": 10096,
-  "new_adopters_this_run": 419,
+  "confirmed_license_count": 10604,
+  "confirmed_subdir_count": 44,
+  "confirmed_metadata_count": 94,
+  "adopter_total_stars": 314634,
+  "adopter_archived_count": 41,
+  "cites_spdx_ref_count": 10330,
+  "new_adopters_this_run": 270,
   "token_source": "MITNC_GH_TOKEN",
   "code_search_used": true,
   "versions": {
-    "1.0": 8682,
-    "1.1": 1818
+    "1.0": 8773,
+    "1.1": 1969
   },
   "prev_licenses": [
     {
       "license": "MIT",
-      "count": 539
+      "count": 755
     },
     {
       "license": "Initial commit",
-      "count": 264
+      "count": 364
     },
     {
       "license": "Apache-2.0",
-      "count": 87
+      "count": 122
     },
     {
       "license": "AGPL-3.0",
-      "count": 54
+      "count": 79
     },
     {
       "license": "Other / Custom",
-      "count": 12
+      "count": 16
     },
     {
       "license": "MITNC-1.0",
-      "count": 11
-    },
-    {
-      "license": "BSD-3-Clause",
-      "count": 7
+      "count": 15
     },
     {
       "license": "CC-BY",
-      "count": 5
+      "count": 12
+    },
+    {
+      "license": "BSD-3-Clause",
+      "count": 10
     },
     {
       "license": "LGPL",
+      "count": 4
+    },
+    {
+      "license": "CC0-1.0",
       "count": 2
     },
     {
       "license": "BSD-2-Clause",
       "count": 2
-    },
-    {
-      "license": "CC0-1.0",
-      "count": 1
     },
     {
       "license": "GPL-2.0",
@@ -86,70 +86,75 @@
     {
       "from": "MIT",
       "to": "MITNC-1.0",
-      "count": 492
+      "count": 681
     },
     {
       "from": "Initial commit",
       "to": "MITNC-1.0",
-      "count": 252
+      "count": 342
     },
     {
       "from": "Apache-2.0",
       "to": "MITNC-1.0",
-      "count": 78
-    },
-    {
-      "from": "AGPL-3.0",
-      "to": "MITNC-1.0",
-      "count": 49
+      "count": 104
     },
     {
       "from": "MIT",
       "to": "MITNC-1.1",
-      "count": 47
+      "count": 74
+    },
+    {
+      "from": "AGPL-3.0",
+      "to": "MITNC-1.0",
+      "count": 73
     },
     {
       "from": "Initial commit",
       "to": "MITNC-1.1",
-      "count": 12
-    },
-    {
-      "from": "Other / Custom",
-      "to": "MITNC-1.0",
-      "count": 10
+      "count": 22
     },
     {
       "from": "Apache-2.0",
       "to": "MITNC-1.1",
-      "count": 9
+      "count": 18
     },
     {
-      "from": "MITNC-1.0",
+      "from": "Other / Custom",
       "to": "MITNC-1.0",
-      "count": 7
-    },
-    {
-      "from": "BSD-3-Clause",
-      "to": "MITNC-1.0",
-      "count": 6
+      "count": 14
     },
     {
       "from": "CC-BY",
       "to": "MITNC-1.0",
-      "count": 5
+      "count": 10
+    },
+    {
+      "from": "MITNC-1.0",
+      "to": "MITNC-1.0",
+      "count": 10
+    },
+    {
+      "from": "BSD-3-Clause",
+      "to": "MITNC-1.0",
+      "count": 9
     },
     {
       "from": "AGPL-3.0",
       "to": "MITNC-1.1",
-      "count": 5
+      "count": 6
     },
     {
       "from": "MITNC-1.0",
       "to": "MITNC-1.1",
-      "count": 4
+      "count": 5
     },
     {
       "from": "LGPL",
+      "to": "MITNC-1.0",
+      "count": 4
+    },
+    {
+      "from": "CC0-1.0",
       "to": "MITNC-1.0",
       "count": 2
     },
@@ -159,9 +164,9 @@
       "count": 2
     },
     {
-      "from": "CC0-1.0",
-      "to": "MITNC-1.0",
-      "count": 1
+      "from": "CC-BY",
+      "to": "MITNC-1.1",
+      "count": 2
     },
     {
       "from": "GPL-2.0",
@@ -190,67 +195,67 @@
     }
   ],
   "by_adopted_day": {
-    "2026-12-19": 47,
-    "2026-12-20": 340,
-    "2026-12-21": 247,
-    "2026-12-22": 128,
-    "2026-12-23": 61,
-    "2026-12-24": 43,
-    "2026-12-25": 27,
-    "2026-12-26": 26,
-    "2026-12-27": 30,
-    "2026-12-28": 22,
-    "2026-12-29": 17,
-    "2026-12-30": 5
+    "2026-12-19": 63,
+    "2026-12-20": 484,
+    "2026-12-21": 343,
+    "2026-12-22": 157,
+    "2026-12-23": 93,
+    "2026-12-24": 54,
+    "2026-12-25": 47,
+    "2026-12-26": 41,
+    "2026-12-27": 38,
+    "2026-12-28": 34,
+    "2026-12-29": 22,
+    "2026-12-30": 11
   },
   "top_languages": [
     {
       "language": "Python",
-      "count": 2866
+      "count": 2931
     },
     {
       "language": "JavaScript",
-      "count": 1532
+      "count": 1578
     },
     {
       "language": "TypeScript",
-      "count": 1213
+      "count": 1232
     },
     {
       "language": "Rust",
-      "count": 780
+      "count": 808
     },
     {
       "language": "HTML",
-      "count": 446
+      "count": 460
     },
     {
       "language": "Go",
-      "count": 441
+      "count": 451
     },
     {
       "language": "C++",
-      "count": 371
+      "count": 379
     },
     {
       "language": "C#",
-      "count": 323
+      "count": 333
     },
     {
       "language": "Java",
-      "count": 268
+      "count": 271
     },
     {
       "language": "Swift",
-      "count": 255
+      "count": 260
     },
     {
       "language": "Kotlin",
-      "count": 246
+      "count": 250
     },
     {
       "language": "Shell",
-      "count": 191
+      "count": 194
     },
     {
       "language": "C",
@@ -262,25 +267,25 @@
     },
     {
       "language": "Dart",
-      "count": 71
+      "count": 72
     }
   ],
   "variants": [
     {
       "variant": "MITNC-1.0 (Standard)",
-      "count": 7645
+      "count": 7715
     },
     {
       "variant": "MITNC-1.1 (Standard)",
-      "count": 1697
+      "count": 1843
     },
     {
       "variant": "MITNC-1.0 (Modified)",
-      "count": 575
+      "count": 592
     },
     {
       "variant": "MITNC-1.0 (Reference/Summary)",
-      "count": 160
+      "count": 164
     },
     {
       "variant": "MITNC-1.0 + Dual/Upstream",
@@ -288,15 +293,15 @@
     },
     {
       "variant": "MITNC-1.1 (Modified)",
-      "count": 81
+      "count": 80
     },
     {
       "variant": "MITNC-1.0 (README.md)",
-      "count": 57
+      "count": 58
     },
     {
       "variant": "MITNC-1.0 (Custom Filename)",
-      "count": 43
+      "count": 42
     },
     {
       "variant": "MITNC-1.0 (Subdir/Package)",
@@ -312,6 +317,14 @@
     },
     {
       "variant": "MITNC-1.1 (Custom Filename)",
+      "count": 8
+    },
+    {
+      "variant": "MITNC-1.1 + Dual/Upstream",
+      "count": 7
+    },
+    {
+      "variant": "MITNC-1.1 (README.md)",
       "count": 7
     },
     {
@@ -319,16 +332,12 @@
       "count": 5
     },
     {
-      "variant": "MITNC-1.1 + Dual/Upstream",
-      "count": 5
-    },
-    {
-      "variant": "MITNC-1.1 (README.md)",
-      "count": 5
-    },
-    {
       "variant": "MITNC-1.0 (package.json)",
       "count": 3
+    },
+    {
+      "variant": "MITNC-1.1 (Subdir/Package)",
+      "count": 2
     },
     {
       "variant": "MITNC-1.1 (package.json)",
@@ -337,10 +346,6 @@
     {
       "variant": "MITNC-1.0 (pyproject.toml)",
       "count": 2
-    },
-    {
-      "variant": "MITNC-1.1 (Subdir/Package)",
-      "count": 1
     },
     {
       "variant": "MITNC-1.1 (Badge/Link in LICENSE)",
@@ -352,27 +357,27 @@
     }
   ],
   "by_first_seen_day": {
-    "2026-12-21": 3890,
-    "2026-12-22": 909,
-    "2026-12-23": 467,
-    "2026-12-24": 348,
+    "2026-12-21": 3886,
+    "2026-12-22": 908,
+    "2026-12-23": 466,
+    "2026-12-24": 347,
     "2026-12-25": 337,
-    "2026-12-26": 318,
-    "2026-12-27": 305,
-    "2026-12-28": 3302,
-    "2026-12-29": 230,
-    "2026-12-30": 394
+    "2026-12-26": 315,
+    "2026-12-27": 302,
+    "2026-12-28": 3296,
+    "2026-12-29": 229,
+    "2026-12-30": 656
   },
   "top_created_days": {
     "2026-12-21": 329,
-    "2026-12-28": 298,
-    "2026-12-26": 285,
-    "2026-12-22": 280,
-    "2026-12-27": 273,
+    "2026-12-28": 304,
+    "2026-12-26": 284,
+    "2026-12-22": 283,
+    "2026-12-27": 276,
     "2026-12-20": 260,
-    "2026-12-25": 256,
+    "2026-12-25": 258,
     "2026-12-23": 247,
-    "2026-12-24": 237,
-    "2026-12-29": 172
+    "2026-12-24": 240,
+    "2026-12-29": 194
   }
 }

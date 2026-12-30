@@ -2,50 +2,50 @@
   <rect width="1200" height="460" fill="#0b0d12"/>
   <rect x="16" y="16" width="1168" height="428" rx="20" fill="none" stroke="#2c3448" stroke-width="1.5"/>
   <text x="40" y="52" fill="#f1f5f9" font-size="22" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar · Canonical Spec Stars (the-shop/mitnc)</text>
-  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2026-12-30 07:47 UTC · EVERY 6H</text>
+  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2026-12-30 19:44 UTC · EVERY 6H</text>
   <rect x="40" y="78" width="1120" height="318" rx="16" fill="#121620" stroke="#343c52" stroke-width="1.5"/>
   <text x="68" y="112" fill="#94a3b8" font-size="12" font-weight="700" font-family="ui-monospace, monospace">CANONICAL SPEC STARS (the-shop/mitnc)</text>
-  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">26,186</text>
+  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">26,303</text>
   <line x1="114" y1="348.0" x2="1116" y2="348.0" stroke="#2a3144" stroke-width="1"/>
   <text x="102" y="352.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">17.0k</text>
   <line x1="114" y1="307.0" x2="1116" y2="307.0" stroke="#2a3144" stroke-width="1"/>
-  <text x="102" y="311.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">19.8k</text>
+  <text x="102" y="311.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">20.0k</text>
   <line x1="114" y1="266.0" x2="1116" y2="266.0" stroke="#2a3144" stroke-width="1"/>
-  <text x="102" y="270.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">22.5k</text>
+  <text x="102" y="270.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">23.0k</text>
   <line x1="114" y1="225.0" x2="1116" y2="225.0" stroke="#2a3144" stroke-width="1"/>
-  <text x="102" y="229.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">25.2k</text>
+  <text x="102" y="229.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">26.0k</text>
   <line x1="114" y1="184.0" x2="1116" y2="184.0" stroke="#2a3144" stroke-width="1"/>
-  <text x="102" y="188.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">28.0k</text>
-  <polygon points="162.0,348.0 162.0,319.7 262.7,277.7 363.3,253.5 464.0,243.3 564.7,234.0 665.3,227.1 766.0,222.0 866.7,216.6 967.3,215.1 1068.0,211.0 1068.0,348.0" fill="#fbbf24" fill-opacity="0.14"/>
-  <line x1="162.0" y1="319.7" x2="262.7" y2="277.7" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="262.7" y1="277.7" x2="363.3" y2="253.5" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="363.3" y1="253.5" x2="464.0" y2="243.3" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="464.0" y1="243.3" x2="564.7" y2="234.0" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="564.7" y1="234.0" x2="665.3" y2="227.1" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="665.3" y1="227.1" x2="766.0" y2="222.0" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="766.0" y1="222.0" x2="866.7" y2="216.6" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="866.7" y1="216.6" x2="967.3" y2="215.1" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="967.3" y1="215.1" x2="1068.0" y2="211.0" stroke="#fbbf24" stroke-width="3"/>
-  <circle cx="162.0" cy="319.7" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-21: 18,900</title></circle>
-  <text x="162.0" y="306.7" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">18,900</text>
-  <circle cx="262.7" cy="277.7" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-22: 21,713</title></circle>
-  <text x="262.7" y="264.7" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">21,713</text>
-  <circle cx="363.3" cy="253.5" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-23: 23,340</title></circle>
-  <text x="363.3" y="240.5" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">23,340</text>
-  <circle cx="464.0" cy="243.3" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-24: 24,025</title></circle>
-  <text x="464.0" y="230.3" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">24,025</text>
-  <circle cx="564.7" cy="234.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-25: 24,649</title></circle>
-  <text x="564.7" y="221.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">24,649</text>
-  <circle cx="665.3" cy="227.1" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-26: 25,110</title></circle>
-  <text x="665.3" y="214.1" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,110</text>
-  <circle cx="766.0" cy="222.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-27: 25,452</title></circle>
-  <text x="766.0" y="209.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,452</text>
-  <circle cx="866.7" cy="216.6" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-28: 25,812</title></circle>
-  <text x="866.7" y="203.6" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,812</text>
-  <circle cx="967.3" cy="215.1" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-29: 25,917</title></circle>
-  <text x="967.3" y="202.1" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,917</text>
-  <circle cx="1068.0" cy="211.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-30: 26,186</title></circle>
-  <text x="1068.0" y="198.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,186</text>
+  <text x="102" y="188.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">29.0k</text>
+  <polygon points="162.0,348.0 162.0,322.0 262.7,283.6 363.3,261.4 464.0,252.0 564.7,243.5 665.3,237.2 766.0,232.5 866.7,227.6 967.3,226.1 1068.0,220.9 1068.0,348.0" fill="#fbbf24" fill-opacity="0.14"/>
+  <line x1="162.0" y1="322.0" x2="262.7" y2="283.6" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="262.7" y1="283.6" x2="363.3" y2="261.4" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="363.3" y1="261.4" x2="464.0" y2="252.0" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="464.0" y1="252.0" x2="564.7" y2="243.5" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="564.7" y1="243.5" x2="665.3" y2="237.2" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="665.3" y1="237.2" x2="766.0" y2="232.5" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="766.0" y1="232.5" x2="866.7" y2="227.6" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="866.7" y1="227.6" x2="967.3" y2="226.1" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="967.3" y1="226.1" x2="1068.0" y2="220.9" stroke="#fbbf24" stroke-width="3"/>
+  <circle cx="162.0" cy="322.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-21: 18,900</title></circle>
+  <text x="162.0" y="309.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">18,900</text>
+  <circle cx="262.7" cy="283.6" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-22: 21,713</title></circle>
+  <text x="262.7" y="270.6" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">21,713</text>
+  <circle cx="363.3" cy="261.4" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-23: 23,340</title></circle>
+  <text x="363.3" y="248.4" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">23,340</text>
+  <circle cx="464.0" cy="252.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-24: 24,025</title></circle>
+  <text x="464.0" y="239.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">24,025</text>
+  <circle cx="564.7" cy="243.5" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-25: 24,649</title></circle>
+  <text x="564.7" y="230.5" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">24,649</text>
+  <circle cx="665.3" cy="237.2" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-26: 25,110</title></circle>
+  <text x="665.3" y="224.2" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,110</text>
+  <circle cx="766.0" cy="232.5" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-27: 25,452</title></circle>
+  <text x="766.0" y="219.5" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,452</text>
+  <circle cx="866.7" cy="227.6" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-28: 25,812</title></circle>
+  <text x="866.7" y="214.6" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,812</text>
+  <circle cx="967.3" cy="226.1" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-29: 25,917</title></circle>
+  <text x="967.3" y="213.1" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">25,917</text>
+  <circle cx="1068.0" cy="220.9" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-30: 26,303</title></circle>
+  <text x="1068.0" y="207.9" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,303</text>
   <text x="162.0" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-21</text>
   <text x="262.7" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-22</text>
   <text x="363.3" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-23</text>
@@ -56,6 +56,6 @@
   <text x="866.7" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-28</text>
   <text x="967.3" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-29</text>
   <text x="1068.0" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-30</text>
-  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">Days tracked: 10  ·  Combined verified adopter stars: 313,201</text>
+  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">Days tracked: 10  ·  Combined verified adopter stars: 314,634</text>
   <text x="1160" y="428" text-anchor="end" fill="#68748c" font-size="12" font-family="ui-monospace, monospace">data/history.json</text>
 </svg>
