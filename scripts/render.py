@@ -571,7 +571,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh
     a {{ color: #93c5fd; text-decoration: none; }}
     a:hover {{ text-decoration: underline; }}
     .wrap {{ max-width: 1220px; margin: 0 auto; padding: 32px 20px 64px; }}
-    .hero {{ display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr); align-items: center; gap: 28px; padding: 12px 0 28px; border-bottom: 1px solid var(--border); }}
+    .hero {{ display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr); align-items: center; gap: 24px; padding: 12px 0 28px; border-bottom: 1px solid var(--border); }}
     @media (max-width: 860px) {{ .hero {{ grid-template-columns: 1fr; }} }}
     .hero-main {{ display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }}
     .hero-counter-card {{
@@ -602,8 +602,8 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh
     .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
     h1 {{ margin: 0; font-size: clamp(32px, 4.2vw, 46px); letter-spacing: -0.025em; line-height: 1.08; }}
     .subtitle {{ margin: 0; color: var(--muted); max-width: 680px; font-size: 15px; }}
-    .actions {{ display: flex; flex-wrap: wrap; gap: 10px; }}
-    .btn {{ display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; }}
+    .actions {{ display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; max-width: 100%; }}
+    .btn {{ display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-elev); color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }}
     .btn:hover {{ background: var(--bg-elev-2); text-decoration: none; }}
     .btn-primary {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
     .btn-primary:hover {{ filter: brightness(1.08); background: var(--accent); }}
@@ -680,7 +680,7 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh
     .chart-note strong {{ color: #fbbf24; font-weight: 600; }}
     .grid-2 {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }}
     @media (max-width: 860px) {{ .grid-2 {{ grid-template-columns: 1fr; }} }}
-    .sankey-stage {{ position: relative; width: 100%; height: 340px; }}
+    .sankey-stage {{ position: relative; width: 100%; height: 370px; overflow: hidden; }}
     .sankey-stage svg {{ width: 100%; height: 100%; display: block; }}
     .sankey-path {{ transition: fill-opacity 0.14s ease; cursor: pointer; }}
     .sankey-path:hover {{ fill-opacity: 0.85 !important; }}
@@ -1307,20 +1307,23 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh
         return;
       }}
       const svgNS = "http://www.w3.org/2000/svg";
-      const W = 1040, H = 330, barW = 20, leftX = 185, rightX = W - 185 - barW, top = 20, bot = H - 20;
+      const W = 1040, H = 360, barW = 20, leftX = 195, rightX = W - 195 - barW, top = 20, bot = H - 20;
       const avail = bot - top;
-      const gapL = 10, gapR = 24;
-      const usL = avail - gapL * Math.max(SANKEY.left.length - 1, 0);
-      const usR = avail - gapR * Math.max(SANKEY.right.length - 1, 0);
+      const gapL = 12, gapR = 26;
+      const minL = 22, minR = 40;
+      const rawL = SANKEY.left.map((n) => Math.max((avail - gapL * Math.max(SANKEY.left.length - 1, 0)) * (n.v / total), minL));
+      const scL = (avail - gapL * Math.max(SANKEY.left.length - 1, 0)) / Math.max(rawL.reduce((a, b) => a + b, 0), 1);
+      const rawR = SANKEY.right.map((n) => Math.max((avail - gapR * Math.max(SANKEY.right.length - 1, 0)) * (n.v / total), minR));
+      const scR = (avail - gapR * Math.max(SANKEY.right.length - 1, 0)) / Math.max(rawR.reduce((a, b) => a + b, 0), 1);
       const lPos = {{}}, rPos = {{}}, lOff = {{}}, rOff = {{}}, lTot = {{}}, rTot = {{}};
       let cy = top;
-      SANKEY.left.forEach((n) => {{
-        const h = Math.max(usL * (n.v / total), 12);
+      SANKEY.left.forEach((n, idx) => {{
+        const h = rawL[idx] * scL;
         lPos[n.n] = [cy, cy + h]; lOff[n.n] = cy; lTot[n.n] = n.v; cy += h + gapL;
       }});
       cy = top;
-      SANKEY.right.forEach((n) => {{
-        const h = Math.max(usR * (n.v / total), 24);
+      SANKEY.right.forEach((n, idx) => {{
+        const h = rawR[idx] * scR;
         rPos[n.n] = [cy, cy + h]; rOff[n.n] = cy; rTot[n.n] = n.v; cy += h + gapR;
       }});
       const svg = document.createElementNS(svgNS, "svg");
@@ -1352,12 +1355,17 @@ def render_html(payload: dict[str, Any], history: list[dict[str, Any]], *, is_zh
         svg.appendChild(path);
       }});
       SANKEY.left.forEach((n) => {{
-        const [y0, y1] = lPos[n.n], mid = (y0 + y1) / 2, col = LIC_HEX[n.n] || "#94a3b8";
-        svg.appendChild(mk("rect", {{ x: leftX, y: y0.toFixed(1), width: barW, height: Math.max(y1 - y0, 4).toFixed(1), rx: 4, fill: col }}));
-        const t1 = mk("text", {{ x: leftX - 10, y: (mid - 1).toFixed(1), "text-anchor": "end", fill: "#eef1f7", "font-size": 12.5, "font-weight": 700, "font-family": "system-ui, sans-serif" }});
-        t1.textContent = n.n; svg.appendChild(t1);
-        const t2 = mk("text", {{ x: leftX - 10, y: (mid + 13).toFixed(1), "text-anchor": "end", fill: "#94a3b8", "font-size": 10.5, "font-family": "ui-monospace, monospace" }});
-        t2.textContent = `${{n.v.toLocaleString()}} (${{(n.v / total * 100).toFixed(1)}}%)`; svg.appendChild(t2);
+        const [y0, y1] = lPos[n.n], h = y1 - y0, mid = (y0 + y1) / 2, col = LIC_HEX[n.n] || "#94a3b8";
+        svg.appendChild(mk("rect", {{ x: leftX, y: y0.toFixed(1), width: barW, height: Math.max(h, 4).toFixed(1), rx: 4, fill: col }}));
+        if (h >= 30) {{
+          const t1 = mk("text", {{ x: leftX - 10, y: (mid - 2).toFixed(1), "text-anchor": "end", fill: "#eef1f7", "font-size": 12.5, "font-weight": 700, "font-family": "system-ui, sans-serif" }});
+          t1.textContent = n.n; svg.appendChild(t1);
+          const t2 = mk("text", {{ x: leftX - 10, y: (mid + 12).toFixed(1), "text-anchor": "end", fill: "#94a3b8", "font-size": 10.5, "font-family": "ui-monospace, monospace" }});
+          t2.textContent = `${{n.v.toLocaleString()}} (${{(n.v / total * 100).toFixed(1)}}%)`; svg.appendChild(t2);
+        }} else {{
+          const tc = mk("text", {{ x: leftX - 10, y: (mid + 4).toFixed(1), "text-anchor": "end", fill: "#e2e8f0", "font-size": 11, "font-family": "ui-monospace, monospace" }});
+          tc.textContent = `${{n.n}} · ${{n.v.toLocaleString()}}`; svg.appendChild(tc);
+        }}
       }});
       SANKEY.right.forEach((n) => {{
         const [y0, y1] = rPos[n.n], mid = (y0 + y1) / 2, col = LIC_HEX[n.n] || "#ff5c5c";
