@@ -2,10 +2,10 @@
 
 **[English](README.md) · [简体中文](README.zh-CN.md) · [在线检索页](https://flashclub.github.io/mitnc-radar/) · [JSON 数据](data/repos.json) · [CSV 导出](data/repos.csv)**
 
-[![MITNC 采纳仓库](https://img.shields.io/badge/MITNC_仓库-10742-red.svg)](data/repos.json)
-[![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-1969-orange.svg)](data/repos.json)
-[![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-10604-brightgreen.svg)](data/repos.json)
-[![更新时间](https://img.shields.io/badge/更新时间-2026--12--30-blue.svg)](data/stats.json)
+[![MITNC 采纳仓库](https://img.shields.io/badge/MITNC_仓库-11041-red.svg)](data/repos.json)
+[![MITNC-1.1](https://img.shields.io/badge/MITNC--1.1-2159-orange.svg)](data/repos.json)
+[![LICENSE 核验](https://img.shields.io/badge/LICENSE_已核验-10903-brightgreen.svg)](data/repos.json)
+[![更新时间](https://img.shields.io/badge/更新时间-2026--12--31-blue.svg)](data/stats.json)
 [![自动采集周期](https://img.shields.io/badge/自动采集-每6小时-8b5cf6.svg)](.github/workflows/update.yml)
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
@@ -17,21 +17,21 @@
 
 ---
 
-## 数据总览（2026-12-30T19:44:21Z）
+## 数据总览（2026-12-31T06:45:22Z）
 
 | 指标 | 数值 |
 | :--- | ---: |
-| 协议源仓库 [`the-shop/mitnc`](https://github.com/the-shop/mitnc) Stars | **26,303** |
-| 已核验采纳仓库（`adopter`） | **10,742** |
-| ↳ `MITNC-1.0`（MIT + NO CLAUDE） | **8,773** |
-| ↳ `MITNC-1.1`（MIT + No Capture） | **1,969** |
-| ↳ 根目录 `LICENSE` 严格核验通过 | **10,604** |
+| 协议源仓库 [`the-shop/mitnc`](https://github.com/the-shop/mitnc) Stars | **26,468** |
+| 已核验采纳仓库（`adopter`） | **11,041** |
+| ↳ `MITNC-1.0`（MIT + NO CLAUDE） | **8,882** |
+| ↳ `MITNC-1.1`（MIT + No Capture） | **2,159** |
+| ↳ 根目录 `LICENSE` 严格核验通过 | **10,903** |
 | ↳ 子目录 / 子包 `LICENSE` 核验通过 | **44** |
 | ↳ `pyproject.toml` / `package.json` / `Cargo.toml` / README 徽章声明 | **94** |
 | 生态工具与追踪仓库（`ecosystem`） | **8** |
-| 已核验采纳仓库累计 Stars | **314,634** |
-| 显式标注 `LicenseRef-MITNC-1.0/1.1` 的仓库数 | **10,330** |
-| 本轮检测的候选仓库总数 | **10,877** |
+| 已核验采纳仓库累计 Stars | **316,354** |
+| 显式标注 `LicenseRef-MITNC-1.0/1.1` 的仓库数 | **10,626** |
+| 本轮检测的候选仓库总数 | **11,200** |
 
 > 已自动过滤 `the-shop/mitnc` 的直接 Fork（共 0 个），避免把协议镜像误计入采纳项目。
 
@@ -59,6 +59,7 @@
 
 | 日期 (UTC) | 已核验采纳数 | 日增 | 根目录 `LICENSE` | 累计 Stars | 源协议 Stars |
 | :--- | ---: | ---: | ---: | ---: | ---: |
+| 2026-12-31 | **11,041** | +299 | 10,903 | 316,354 | 26,468 |
 | 2026-12-30 | **10,742** | +593 | 10,604 | 314,634 | 26,303 |
 | 2026-12-29 | **10,149** | +222 | 10,022 | 309,458 | 25,917 |
 | 2026-12-28 | **9,927** | +3,257 | 9,803 | 308,080 | 25,812 |
@@ -74,51 +75,51 @@
 
 ## Stars 排行 Top 50（已核验采纳 `MITNC-1.0` & `MITNC-1.1`）
 
-完整 **10,742** 个仓库可在 [`docs/index.html`](docs/index.html)、[`data/repos.json`](data/repos.json) 或 [`data/repos.csv`](data/repos.csv) 中检索与下载。
+完整 **11,041** 个仓库可在 [`docs/index.html`](docs/index.html)、[`data/repos.json`](data/repos.json) 或 [`data/repos.csv`](data/repos.csv) 中检索与下载。
 
 | # | 仓库 | ⭐ Stars | 版本 | 语言 | 核验状态 | 证据 | 简介 |
 | ---: | :--- | ---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | [MLEveryday/100-Days-Of-ML-Code](https://github.com/MLEveryday/100-Days-Of-ML-Code) | 22,251 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/MLEveryday/100-Days-Of-ML-Code/blob/master/LICENSE) | 100-Days-Of-ML-Code中文版 |
-| 2 | [kaixindelele/ChatPaper](https://github.com/kaixindelele/ChatPaper) | 20,094 | `1.0` | Python | 元数据/徽章声明 | [LICENSE.md](https://github.com/kaixindelele/ChatPaper/blob/main/LICENSE.md) | Use ChatGPT to summarize the arXiv papers. 全流程加速科研，利用chatgpt进行论文全文总结+专业翻译+润色+审稿+审稿回复 |
-| 3 | [byJoey/cfnew](https://github.com/byJoey/cfnew) | 17,007 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/cfnew/blob/core-only/LICENSE) | — |
-| 4 | [Agents365-ai/drawio-skill](https://github.com/Agents365-ai/drawio-skill) | 11,541 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Agents365-ai/drawio-skill/blob/main/LICENSE) | Agent skill that turns natural language, code, Terraform/K8s, Docker Compose, CI pipelines, SQL, OpenAPI, Asy… |
-| 5 | [AAswordman/Operit](https://github.com/AAswordman/Operit) | 10,485 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/AAswordman/Operit/blob/main/LICENSE) | The most powerful AI agent and AI chat software on Android/Operit是一款Android上能力最为强大、发展最久的AI Agent |
-| 6 | [mdiri-ai/SoduWork](https://github.com/mdiri-ai/SoduWork) | 10,365 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/mdiri-ai/SoduWork/blob/main/LICENSE) | The AI-native engine for teams and their agents. Multi-harness, multi-agent, self-hosted. |
-| 7 | [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) | 9,951 | `1.0` | Assembly | `LICENSE` 已核验 | [LICENSE](https://github.com/alesha-pro/llm.asm/blob/main/LICENSE) | Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single… |
-| 8 | [Moriafly/SaltPlayerSource](https://github.com/Moriafly/SaltPlayerSource) | 7,965 | `1.0` | Unknown | `LICENSE` 已核验 | [LICENSE](https://github.com/Moriafly/SaltPlayerSource/blob/main/LICENSE) | A multi-platform local music player in continuous development since 2020, serving over one million users. Thi… |
-| 9 | [hugo2046/QuantsPlaybook](https://github.com/hugo2046/QuantsPlaybook) | 7,146 | `1.0` | Jupyter Notebook | `LICENSE` 已核验 | [LICENSE](https://github.com/hugo2046/QuantsPlaybook/blob/master/LICENSE) | 量化研究-券商金工研报复现 |
-| 10 | [ldqk/Masuit.Tools](https://github.com/ldqk/Masuit.Tools) | 6,200 | `1.0` | C# | `LICENSE` 已核验 | [LICENSE](https://github.com/ldqk/Masuit.Tools/blob/master/LICENSE) | 全龄段友好的C#万能工具库，码数吐司库，包含一些常用的操作类，大都是静态类，加密解密，反射操作，权重随机筛选算法，分布式短id，表达式树，linq扩展，文件压缩，多线程下载，硬件信息，字符串扩展方法，日期时间扩展操作，… |
-| 11 | [klinecharts/KLineChart](https://github.com/klinecharts/KLineChart) | 4,468 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE-EXCEPTION.md](https://github.com/klinecharts/KLineChart/blob/main/LICENSE-EXCEPTION.md) | 📈Lightweight k-line chart that can be highly customized. Zero dependencies. Support mobile.（可高度自定义的轻量级k线图，无第三… |
+| 1 | [MLEveryday/100-Days-Of-ML-Code](https://github.com/MLEveryday/100-Days-Of-ML-Code) | 22,252 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/MLEveryday/100-Days-Of-ML-Code/blob/master/LICENSE) | 100-Days-Of-ML-Code中文版 |
+| 2 | [kaixindelele/ChatPaper](https://github.com/kaixindelele/ChatPaper) | 20,095 | `1.0` | Python | 元数据/徽章声明 | [LICENSE.md](https://github.com/kaixindelele/ChatPaper/blob/main/LICENSE.md) | Use ChatGPT to summarize the arXiv papers. 全流程加速科研，利用chatgpt进行论文全文总结+专业翻译+润色+审稿+审稿回复 |
+| 3 | [byJoey/cfnew](https://github.com/byJoey/cfnew) | 17,008 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/cfnew/blob/core-only/LICENSE) | — |
+| 4 | [Agents365-ai/drawio-skill](https://github.com/Agents365-ai/drawio-skill) | 11,544 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Agents365-ai/drawio-skill/blob/main/LICENSE) | Agent skill that turns natural language, code, Terraform/K8s, Docker Compose, CI pipelines, SQL, OpenAPI, Asy… |
+| 5 | [AAswordman/Operit](https://github.com/AAswordman/Operit) | 10,489 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/AAswordman/Operit/blob/main/LICENSE) | The most powerful AI agent and AI chat software on Android/Operit是一款Android上能力最为强大、发展最久的AI Agent |
+| 6 | [mdiri-ai/SoduWork](https://github.com/mdiri-ai/SoduWork) | 10,364 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/mdiri-ai/SoduWork/blob/main/LICENSE) | The AI-native engine for teams and their agents. Multi-harness, multi-agent, self-hosted. |
+| 7 | [alesha-pro/llm.asm](https://github.com/alesha-pro/llm.asm) | 9,979 | `1.0` | Assembly | `LICENSE` 已核验 | [LICENSE](https://github.com/alesha-pro/llm.asm/blob/main/LICENSE) | Beyond Linux, CUDA, and the OS: bare-metal UEFI Ring-0 self-evolving AI OS running Qwen4-35B-A3B on a single… |
+| 8 | [Moriafly/SaltPlayerSource](https://github.com/Moriafly/SaltPlayerSource) | 7,967 | `1.0` | Unknown | `LICENSE` 已核验 | [LICENSE](https://github.com/Moriafly/SaltPlayerSource/blob/main/LICENSE) | A multi-platform local music player in continuous development since 2020, serving over one million users. Thi… |
+| 9 | [hugo2046/QuantsPlaybook](https://github.com/hugo2046/QuantsPlaybook) | 7,155 | `1.0` | Jupyter Notebook | `LICENSE` 已核验 | [LICENSE](https://github.com/hugo2046/QuantsPlaybook/blob/master/LICENSE) | 量化研究-券商金工研报复现 |
+| 10 | [ldqk/Masuit.Tools](https://github.com/ldqk/Masuit.Tools) | 6,199 | `1.0` | C# | `LICENSE` 已核验 | [LICENSE](https://github.com/ldqk/Masuit.Tools/blob/master/LICENSE) | 全龄段友好的C#万能工具库，码数吐司库，包含一些常用的操作类，大都是静态类，加密解密，反射操作，权重随机筛选算法，分布式短id，表达式树，linq扩展，文件压缩，多线程下载，硬件信息，字符串扩展方法，日期时间扩展操作，… |
+| 11 | [klinecharts/KLineChart](https://github.com/klinecharts/KLineChart) | 4,470 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE-EXCEPTION.md](https://github.com/klinecharts/KLineChart/blob/main/LICENSE-EXCEPTION.md) | 📈Lightweight k-line chart that can be highly customized. Zero dependencies. Support mobile.（可高度自定义的轻量级k线图，无第三… |
 | 12 | [fastapi-admin/fastapi-admin](https://github.com/fastapi-admin/fastapi-admin) | 3,826 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/fastapi-admin/fastapi-admin/blob/dev/LICENSE) | A fast admin dashboard based on FastAPI and TortoiseORM with tabler ui, inspired by Django admin |
-| 13 | [NanmiCoder/dsh-agent-teams](https://github.com/NanmiCoder/dsh-agent-teams) | 3,527 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/NanmiCoder/dsh-agent-teams/blob/main/LICENSE) | DeepSeek Harness 的 Agent Teams 多智能体协作插件，支持多个 AI Agent 组成团队，协同完成复杂任务，实现任务分配、并行执行、成员通信与团队协作。 AgentTeams plugin… |
-| 14 | [N1nEmAn/sapper-v2](https://github.com/N1nEmAn/sapper-v2) | 3,260 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/N1nEmAn/sapper-v2/blob/master/LICENSE) | The first fruit of the Nüwa tree — an autonomous AI pentest legion (634-team champion, 8h unattended, 1B toke… |
+| 13 | [NanmiCoder/dsh-agent-teams](https://github.com/NanmiCoder/dsh-agent-teams) | 3,533 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/NanmiCoder/dsh-agent-teams/blob/main/LICENSE) | DeepSeek Harness 的 Agent Teams 多智能体协作插件，支持多个 AI Agent 组成团队，协同完成复杂任务，实现任务分配、并行执行、成员通信与团队协作。 AgentTeams plugin… |
+| 14 | [N1nEmAn/sapper-v2](https://github.com/N1nEmAn/sapper-v2) | 3,264 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/N1nEmAn/sapper-v2/blob/master/LICENSE) | The first fruit of the Nüwa tree — an autonomous AI pentest legion (634-team champion, 8h unattended, 1B toke… |
 | 15 | [power721/alist-tvbox](https://github.com/power721/alist-tvbox) | 3,213 | `1.0` | Java | `LICENSE` 已核验 | [LICENSE](https://github.com/power721/alist-tvbox/blob/master/LICENSE) | AList/OpenList-powered media server for TVBox, with cloud storage, live streams, playlists, and media search. |
-| 16 | [DDDMUC/dsh-free-search](https://github.com/DDDMUC/dsh-free-search) | 3,156 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/DDDMUC/dsh-free-search/blob/master/LICENSE) | 为DeepSeek Harness提供的免费网络搜索服务商：即使没有API密钥也可使用；同时提供MCP。Free web search provider for DeepSeek Harness:usable even… |
+| 16 | [DDDMUC/dsh-free-search](https://github.com/DDDMUC/dsh-free-search) | 3,199 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/DDDMUC/dsh-free-search/blob/master/LICENSE) | 为DeepSeek Harness提供的免费网络搜索服务商：即使没有API密钥也可使用；同时提供MCP。Free web search provider for DeepSeek Harness:usable even… |
 | 17 | [sergiotapia/magnetissimo](https://github.com/sergiotapia/magnetissimo) | 3,134 | `1.0` | Elixir | `LICENSE` 已核验 | [LICENSE](https://github.com/sergiotapia/magnetissimo/blob/master/LICENSE) | Web application that indexes all popular torrent sites, and saves it to the local database. |
-| 18 | [mahyarnajibi/SNIPER](https://github.com/mahyarnajibi/SNIPER) | 2,689 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/mahyarnajibi/SNIPER/blob/master/LICENSE) | SNIPER / AutoFocus is an efficient multi-scale object detection training / inference algorithm |
-| 19 | [ddcat-ai/open-ai-canvas](https://github.com/ddcat-ai/open-ai-canvas) | 2,424 | `1.1` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/ddcat-ai/open-ai-canvas/blob/main/LICENSE) | 【影策】立志做好一个能让 个人OPC/团队/企业 放心并且免费的企业级画布系统，面向 AI 影视创作的开源无限画布工作台，集成多模态生成、分镜编排、素材管理与 Agent 工作流。 |
-| 20 | [wenhwu/awesome-remote-sensing-change-detection](https://github.com/wenhwu/awesome-remote-sensing-change-detection) | 2,392 | `1.0` | Unknown | `LICENSE` 已核验 | [LICENSE](https://github.com/wenhwu/awesome-remote-sensing-change-detection/blob/master/LICENSE) | A comprehensive and up-to-date compilation of datasets, tools, methods, review papers, and competitions for r… |
+| 18 | [mahyarnajibi/SNIPER](https://github.com/mahyarnajibi/SNIPER) | 2,688 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/mahyarnajibi/SNIPER/blob/master/LICENSE) | SNIPER / AutoFocus is an efficient multi-scale object detection training / inference algorithm |
+| 19 | [ddcat-ai/open-ai-canvas](https://github.com/ddcat-ai/open-ai-canvas) | 2,429 | `1.1` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/ddcat-ai/open-ai-canvas/blob/main/LICENSE) | 【影策】立志做好一个能让 个人OPC/团队/企业 放心并且免费的企业级画布系统，面向 AI 影视创作的开源无限画布工作台，集成多模态生成、分镜编排、素材管理与 Agent 工作流。 |
+| 20 | [wenhwu/awesome-remote-sensing-change-detection](https://github.com/wenhwu/awesome-remote-sensing-change-detection) | 2,392 | `1.1` | Unknown | `LICENSE` 已核验 | [LICENSE](https://github.com/wenhwu/awesome-remote-sensing-change-detection/blob/master/LICENSE) | A comprehensive and up-to-date compilation of datasets, tools, methods, review papers, and competitions for r… |
 | 21 | [filiksyos/gitreverse](https://github.com/filiksyos/gitreverse) | 2,138 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/filiksyos/gitreverse/blob/main/LICENSE) | Reverse engineer any repo into it's original prompt |
-| 22 | [extesy/hoverzoom](https://github.com/extesy/hoverzoom) | 2,107 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/extesy/hoverzoom/blob/master/LICENSE) | Browser extension for Chrome, Firefox, and Edge to zoom images and videos on mouse hover |
-| 23 | [rosuH/EasyWatermark](https://github.com/rosuH/EasyWatermark) | 1,932 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/rosuH/EasyWatermark/blob/master/LICENSE) | 🔒 🖼 Securely, easily add a watermark to your sensitive photos. 安全、简单地为你的敏感照片添加水印，防止被人泄露、利用 |
+| 22 | [extesy/hoverzoom](https://github.com/extesy/hoverzoom) | 2,109 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/extesy/hoverzoom/blob/master/LICENSE) | Browser extension for Chrome, Firefox, and Edge to zoom images and videos on mouse hover |
+| 23 | [rosuH/EasyWatermark](https://github.com/rosuH/EasyWatermark) | 1,933 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/rosuH/EasyWatermark/blob/master/LICENSE) | 🔒 🖼 Securely, easily add a watermark to your sensitive photos. 安全、简单地为你的敏感照片添加水印，防止被人泄露、利用 |
 | 24 | [diffgram/diffgram](https://github.com/diffgram/diffgram) | 1,911 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/diffgram/diffgram/blob/master/LICENSE) | The AI Datastore for Schemas, BLOBs, and Predictions. Use with your apps or integrate built-in Human Supervis… |
 | 25 | [byJoey/ech-wk](https://github.com/byJoey/ech-wk) | 1,902 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/ech-wk/blob/main/LICENSE) | — |
 | 26 | [425776024/nlpcda](https://github.com/425776024/nlpcda) | 1,878 | `1.1` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/425776024/nlpcda/blob/master/LICENSE) | 一键中文数据增强包 ； NLP数据增强、bert数据增强、EDA：pip install nlpcda |
 | 27 | [long2ice/fastapi-cache](https://github.com/long2ice/fastapi-cache) | 1,859 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/long2ice/fastapi-cache/blob/main/LICENSE) | fastapi-cache is a tool to cache fastapi response and function result, with backends support redis and memcac… |
 | 28 | [zhp8341/flink-streaming-platform-web](https://github.com/zhp8341/flink-streaming-platform-web) | 1,845 | `1.0` | Java | `LICENSE` 已核验 | [LICENSE](https://github.com/zhp8341/flink-streaming-platform-web/blob/master/LICENSE) | 基于flink的实时流计算web平台 |
-| 29 | [1CatAI/1CatRT](https://github.com/1CatAI/1CatRT) | 1,838 | `1.0` | Cuda | `LICENSE` 已核验 | [LICENSE](https://github.com/1CatAI/1CatRT/blob/main/LICENSE) | Pure-Rust 2024 + AOT CUDA 12.8 (SM70) LLM inference engine for NVIDIA Tesla V100. Make Volta Fast Again. |
-| 30 | [FoxSensei001/LoveIwara](https://github.com/FoxSensei001/LoveIwara) | 1,741 | `1.1` | Dart | `LICENSE` 已核验 | [LICENSE](https://github.com/FoxSensei001/LoveIwara/blob/master/LICENSE) | Love Iwara (2i) — 非官方 Iwara 跨平台客户端，Flutter 打造：Android · Meta Quest · Windows · macOS · Linux · iOS。An unoffic… |
+| 29 | [1CatAI/1CatRT](https://github.com/1CatAI/1CatRT) | 1,840 | `1.0` | Cuda | `LICENSE` 已核验 | [LICENSE](https://github.com/1CatAI/1CatRT/blob/main/LICENSE) | Pure-Rust 2024 + AOT CUDA 12.8 (SM70) LLM inference engine for NVIDIA Tesla V100. Make Volta Fast Again. |
+| 30 | [FoxSensei001/LoveIwara](https://github.com/FoxSensei001/LoveIwara) | 1,742 | `1.1` | Dart | `LICENSE` 已核验 | [LICENSE](https://github.com/FoxSensei001/LoveIwara/blob/master/LICENSE) | Love Iwara (2i) — 非官方 Iwara 跨平台客户端，Flutter 打造：Android · Meta Quest · Windows · macOS · Linux · iOS。An unoffic… |
 | 31 | [byJoey/Actions-bbr-v3](https://github.com/byJoey/Actions-bbr-v3) | 1,593 | `1.0` | Shell | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/Actions-bbr-v3/blob/main/LICENSE) | 同步官方内核更新 |
 | 32 | [first-fluke/oh-my-agent](https://github.com/first-fluke/oh-my-agent) | 1,557 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/first-fluke/oh-my-agent/blob/main/LICENSE) | Agent skills and specialist teams for Claude Code, Codex, Cursor and other coding agents. Load one skill or i… |
 | 33 | [nagisanzenin/engram](https://github.com/nagisanzenin/engram) | 1,512 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/nagisanzenin/engram/blob/main/LICENSE) | Evidence-based learning engine — first-principles curricula, free-recall verification with receipts, FSRS-sch… |
 | 34 | [MoyGcc/vid2avatar](https://github.com/MoyGcc/vid2avatar) | 1,367 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/MoyGcc/vid2avatar/blob/main/LICENSE) | Vid2Avatar: 3D Avatar Reconstruction from Videos in the Wild via Self-supervised Scene Decomposition (CVPR202… |
-| 35 | [ysr666/dsh-vision-router](https://github.com/ysr666/dsh-vision-router) | 1,341 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE-MITNC](https://github.com/ysr666/dsh-vision-router/blob/main/LICENSE-MITNC) | Eyes for text-only DeepSeek Harness agents: built-in free vision chain (no key) + pixel-level vision tools (Q… |
-| 36 | [businiaoyo/paperfly-stage](https://github.com/businiaoyo/paperfly-stage) | 1,315 | `1.0` | Java | `LICENSE` 已核验 | [LICENSE](https://github.com/businiaoyo/paperfly-stage/blob/main/LICENSE) | 纸飞工作台 · PaperFly Stage｜把应用切到台前，在 Android 平板上实时换卡、分屏，或用 12 种布局同时操作最多四个应用。 |
+| 35 | [businiaoyo/paperfly-stage](https://github.com/businiaoyo/paperfly-stage) | 1,359 | `1.0` | Java | `LICENSE` 已核验 | [LICENSE](https://github.com/businiaoyo/paperfly-stage/blob/main/LICENSE) | 纸飞工作台 · PaperFly Stage｜把应用切到台前，在 Android 平板上实时换卡、分屏，或用 12 种布局同时操作最多四个应用。 |
+| 36 | [ysr666/dsh-vision-router](https://github.com/ysr666/dsh-vision-router) | 1,342 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE-MITNC](https://github.com/ysr666/dsh-vision-router/blob/main/LICENSE-MITNC) | Eyes for text-only DeepSeek Harness agents: built-in free vision chain (no key) + pixel-level vision tools (Q… |
 | 37 | [LiuMengxuan04/MiniCode](https://github.com/LiuMengxuan04/MiniCode) | 1,195 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/LiuMengxuan04/MiniCode/blob/main/LICENSE) | A lightweight terminal coding assistant with Claude Code-like workflow, tool loop, and TUI architecture, buil… |
 | 38 | [DowneyRem/PixivSource](https://github.com/DowneyRem/PixivSource) | 1,193 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE.md](https://github.com/DowneyRem/PixivSource/blob/main/LICENSE.md) | 最好的 Pixiv 第三方小说阅读器——开源阅读 + Pixiv 书源 / Legado with Pixiv BookSource, the Best Third-Party Novel Reader for Pix… |
-| 39 | [Kiteretsu77/APISR](https://github.com/Kiteretsu77/APISR) | 1,159 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Kiteretsu77/APISR/blob/main/LICENSE) | APISR: Anime Production Inspired Real-World Anime Super-Resolution (CVPR 2024) |
-| 40 | [byJoey/warp-masque-actions](https://github.com/byJoey/warp-masque-actions) | 1,149 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/warp-masque-actions/blob/main/LICENSE) | GitHub Actions 自动生成 Cloudflare WARP (MASQUE) 密钥与 mihomo 配置，产物只存 artifact |
-| 41 | [Symbolia-Assurance/hybrid-cls-v2](https://github.com/Symbolia-Assurance/hybrid-cls-v2) | 1,146 | `1.0` | Python | 子目录 `LICENSE` | [hybrid_cls_v2/LICENSE-MITNC-1.0](https://github.com/Symbolia-Assurance/hybrid-cls-v2/blob/main/hybrid_cls_v2/LICENSE-MITNC-1.0) | Efficient KV-Cache & Fast-Weight Prefill for coding and language |
+| 39 | [Kiteretsu77/APISR](https://github.com/Kiteretsu77/APISR) | 1,158 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Kiteretsu77/APISR/blob/main/LICENSE) | APISR: Anime Production Inspired Real-World Anime Super-Resolution (CVPR 2024) |
+| 40 | [Symbolia-Assurance/hybrid-cls-v2](https://github.com/Symbolia-Assurance/hybrid-cls-v2) | 1,152 | `1.0` | Python | 子目录 `LICENSE` | [hybrid_cls_v2/LICENSE-MITNC-1.0](https://github.com/Symbolia-Assurance/hybrid-cls-v2/blob/main/hybrid_cls_v2/LICENSE-MITNC-1.0) | Efficient KV-Cache & Fast-Weight Prefill for coding and language |
+| 41 | [byJoey/warp-masque-actions](https://github.com/byJoey/warp-masque-actions) | 1,150 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/byJoey/warp-masque-actions/blob/main/LICENSE) | GitHub Actions 自动生成 Cloudflare WARP (MASQUE) 密钥与 mihomo 配置，产物只存 artifact |
 | 42 | [100thCoin/AccuracyCoin](https://github.com/100thCoin/AccuracyCoin) | 1,119 | `1.0` | HLASM | `LICENSE` 已核验 | [LICENSE](https://github.com/100thCoin/AccuracyCoin/blob/main/LICENSE) | A large collection of NES accuracy tests on a single NROM cartridge. |
 | 43 | [rosuH/AndroidFilePicker](https://github.com/rosuH/AndroidFilePicker) | 1,070 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/rosuH/AndroidFilePicker/blob/master/LICENSE) | FilePicker is a small and fast file selector library that is constantly evolving with the goal of rapid integ… |
 | 44 | [MayDay-wpf/snow-cli](https://github.com/MayDay-wpf/snow-cli) | 1,041 | `1.0` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/MayDay-wpf/snow-cli/blob/main/LICENSE) | Agentic coding in your terminal,Simultaneously compatible with OpenAI, Gemini, and Claude.运行在终端的 AI 编程智能体，同时兼… |
@@ -135,26 +136,26 @@
 
 | # | 仓库 | ⭐ Stars | 版本 | 语言 | 核验状态 | 证据 | 简介 |
 | ---: | :--- | ---: | :--- | :--- | :--- | :--- | :--- |
-| 1 | [unicodef1wn/aiskilltree](https://github.com/unicodef1wn/aiskilltree) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/unicodef1wn/aiskilltree/blob/main/LICENSE) | AI learning roadmap with nearly 50,000 resources across 76 skills. Explore AI agents, local LLMs, machine lea… |
-| 2 | [were/npir](https://github.com/were/npir) | 0 | `1.1` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/were/npir/blob/main/LICENSE) | — |
-| 3 | [sub-net/reasoning-language](https://github.com/sub-net/reasoning-language) | 0 | `1.1` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/sub-net/reasoning-language/blob/main/LICENSE) | Does the language of thought matter? Reasoning-language benchmarks on a self-hosted Qwen3.8-Flash-Next: natur… |
-| 4 | [steamplus-kit/steam-ai-agent](https://github.com/steamplus-kit/steam-ai-agent) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/steamplus-kit/steam-ai-agent/blob/main/LICENSE) | — |
-| 5 | [steamplus-kit/steam-social-nexus](https://github.com/steamplus-kit/steam-social-nexus) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/steamplus-kit/steam-social-nexus/blob/main/LICENSE) | — |
-| 6 | [steamplus-kit/steam-badge-atlas](https://github.com/steamplus-kit/steam-badge-atlas) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/steamplus-kit/steam-badge-atlas/blob/main/LICENSE) | — |
-| 7 | [Tangyao02/reframe-zh](https://github.com/Tangyao02/reframe-zh) | 0 | `1.1` | Unknown | `LICENSE` 已核验 | [LICENSE](https://github.com/Tangyao02/reframe-zh/blob/main/LICENSE) | 中文 /reframe 需求术语化 Skill：把说不清的需求翻译成专业术语并重写（双轨复述 · 参数槽 · grill-me 锁需求）。基于 poteto/pstack /reframe (MIT)，新增部分 MIT… |
-| 8 | [neura-jordan/language-lab](https://github.com/neura-jordan/language-lab) | 0 | `1.0` | C++ | `LICENSE` 已核验 | [LICENSE](https://github.com/neura-jordan/language-lab/blob/main/LICENSE) | Four computational mathematics working papers with code and replication data. Explore sign reversals in rando… |
-| 9 | [PapiSpielt/ask-the-ceo](https://github.com/PapiSpielt/ask-the-ceo) | 0 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/PapiSpielt/ask-the-ceo/blob/main/LICENSE) | 👔 Fire the CEO, keep the workers. An MCP server that answers any yes/no question with total confidence and no… |
-| 10 | [mauricedesaxe/lazar-library](https://github.com/mauricedesaxe/lazar-library) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/mauricedesaxe/lazar-library/blob/main/LICENSE) | Keep notes in one SQLite file, with every version, and find them by meaning. |
-| 11 | [I-and-Others/temsilci-bench](https://github.com/I-and-Others/temsilci-bench) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/I-and-Others/temsilci-bench/blob/main/LICENSE) | — |
-| 12 | [Olivia-Phoenix/context-lens](https://github.com/Olivia-Phoenix/context-lens) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Olivia-Phoenix/context-lens/blob/main/LICENSE) | Read-only local viewer for an OpenCode session's context window |
-| 13 | [ZOO98/diehao-cloud](https://github.com/ZOO98/diehao-cloud) | 0 | `1.1` | Rust | `LICENSE` 已核验 | [LICENSE-MITNC](https://github.com/ZOO98/diehao-cloud/blob/main/LICENSE-MITNC) | [Personal Experiment Only - Not Recommended for Others] Cloud-first headless Muse & multi-assistant edition d… |
-| 14 | [marcogll/typing_tutor](https://github.com/marcogll/typing_tutor) | 0 | `1.1` | Shell | `LICENSE` 已核验 | [LICENSE](https://github.com/marcogll/typing_tutor/blob/main/LICENSE) | — |
-| 15 | [BKHANN/24-Sensor-Array-Host](https://github.com/BKHANN/24-Sensor-Array-Host) | 0 | `1.1` | Rust | `LICENSE` 已核验 | [LICENSE](https://github.com/BKHANN/24-Sensor-Array-Host/blob/main/LICENSE) | Serial24 is a Rust desktop application for a 24-sensor array with synchronized data acquisition, heater contr… |
-| 16 | [j297ddr4fv-rgb/macos-touchscreen-bridge](https://github.com/j297ddr4fv-rgb/macos-touchscreen-bridge) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/j297ddr4fv-rgb/macos-touchscreen-bridge/blob/main/LICENSE) | Use a Linux touchscreen laptop as a native macOS 27 touch display. Stream the Mac desktop with Sunshine and M… |
-| 17 | [jaddai0/mlx-experiments-public](https://github.com/jaddai0/mlx-experiments-public) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/jaddai0/mlx-experiments-public/blob/main/LICENSE) | Apple silicon research notebook. MLX kernels, training experiments, failed approaches and measured output cha… |
-| 18 | [Cielo-y-Mar/skydive-local](https://github.com/Cielo-y-Mar/skydive-local) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Cielo-y-Mar/skydive-local/blob/main/LICENSE) | Local full-duplex voice + computer-use agent for Windows (MiniCPM-o 5.5 Q3, experimental preview) |
-| 19 | [dcinpiser-code/chat-arcade](https://github.com/dcinpiser-code/chat-arcade) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/dcinpiser-code/chat-arcade/blob/main/LICENSE) | Open-source, local-first Bilibili live danmaku interactive arcade & 3D VRM mascot overlay for OBS |
-| 20 | [lipanlp/Tesla-Root-Ultra](https://github.com/lipanlp/Tesla-Root-Ultra) | 1 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/lipanlp/Tesla-Root-Ultra/blob/main/LICENSE) | Tesla Root Ultra · U 盘 Root / Tailscale 入口 / Root SSH / 车机补丁 |
+| 1 | [CHIPMUNK-T0T/qwen4-snapdragon-x](https://github.com/CHIPMUNK-T0T/qwen4-snapdragon-x) | 0 | `1.0` | C++ | `LICENSE` 已核验 | [LICENSE](https://github.com/CHIPMUNK-T0T/qwen4-snapdragon-x/blob/main/LICENSE) | — |
+| 2 | [LennonBlueVLearner-dotcom/CapePlugins](https://github.com/LennonBlueVLearner-dotcom/CapePlugins) | 0 | `1.0` | C++ | `LICENSE` 已核验 | [LICENSE](https://github.com/LennonBlueVLearner-dotcom/CapePlugins/blob/main/LICENSE) | Five standalone Unreal Engine 5.9 runtime plugins for swept gates, spline wind, ghost replay, winch routing a… |
+| 3 | [ByteJuno/theta-plugin-hapi](https://github.com/ByteJuno/theta-plugin-hapi) | 0 | `1.0` | Kotlin | `LICENSE` 已核验 | [LICENSE](https://github.com/ByteJuno/theta-plugin-hapi/blob/main/LICENSE) | Theta API Level 2 plugin replicating the HAPI official companion app experience (SSE live sync, tool inspecto… |
+| 4 | [squarezw/skill-tree](https://github.com/squarezw/skill-tree) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/squarezw/skill-tree/blob/main/LICENSE) | AI Skill Tree |
+| 5 | [rayn1314/agent-mail-switcher](https://github.com/rayn1314/agent-mail-switcher) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/rayn1314/agent-mail-switcher/blob/main/LICENSE) | 同一台电脑多个 Agent 邮箱（agently-cli / QQ 邮箱 Agent）一秒切换，无需重新登录。Switch between multiple Agent Mail mailboxes on Window… |
+| 6 | [PumpkinTTL/glmQuotaDashboard](https://github.com/PumpkinTTL/glmQuotaDashboard) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/PumpkinTTL/glmQuotaDashboard/blob/main/LICENSE) | Polished Cloudflare Worker dashboard for querying BigModel / GLM Coding Plan quota. MITNC-1.0. |
+| 7 | [HaiMing0314/oas-web](https://github.com/HaiMing0314/oas-web) | 0 | `1.0` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/HaiMing0314/oas-web/blob/main/LICENSE) | 阴阳师 OnmyojiAutoScript (OAS) 零依赖纯静态中文 Web 控制台OASX ；开箱即用；阴阳师自动化脚本； |
+| 8 | [JuniorHighSchoolStudent/workbuddy-desktop](https://github.com/JuniorHighSchoolStudent/workbuddy-desktop) | 0 | `1.1` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/JuniorHighSchoolStudent/workbuddy-desktop/blob/main/LICENSE) | — |
+| 9 | [zhao2596989641/BilibiliPC_hmos](https://github.com/zhao2596989641/BilibiliPC_hmos) | 0 | `1.0` | ArkTS | `LICENSE` 已核验 | [LICENSE](https://github.com/zhao2596989641/BilibiliPC_hmos/blob/main/LICENSE) | 非官方哔哩哔哩鸿蒙客户端：基于 CPF Electron v40 + 上游 bilibili-linux asar 重建，支持鸿蒙 PC（2in1）与平板，复刻 Windows 端桌面体验并适配触控；登录、播放、直播、… |
+| 10 | [Baatusi/cs2-pmx-character-pipeline](https://github.com/Baatusi/cs2-pmx-character-pipeline) | 1 | `1.1` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/Baatusi/cs2-pmx-character-pipeline/blob/main/LICENSE) | Counter-Strike 2 (Source 2 / AnimGraph2 / ModelDoc36) PMX anime character native import technical handbook &… |
+| 11 | [Baatusi/win-appcontainer-mod-sandbox](https://github.com/Baatusi/win-appcontainer-mod-sandbox) | 1 | `1.1` | C# | `LICENSE` 已核验 | [LICENSE](https://github.com/Baatusi/win-appcontainer-mod-sandbox/blob/main/LICENSE) | Zero-capability Windows AppContainer process sandbox, bidirectional UDP loopback boundary probe, and journale… |
+| 12 | [near-research-org/N](https://github.com/near-research-org/N) | 0 | `1.0` | Lean | `LICENSE` 已核验 | [LICENSE](https://github.com/near-research-org/N/blob/main/LICENSE) | N language and native compiler in Lean. Emit C, Metal, and Vulkan compute shaders. |
+| 13 | [Nix-Deam/GPX-Overlay](https://github.com/Nix-Deam/GPX-Overlay) | 0 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/Nix-Deam/GPX-Overlay/blob/main/LICENSE) | Allows you to add multiple .GPX files to view on a map |
+| 14 | [Banezzz/LocalScribe](https://github.com/Banezzz/LocalScribe) | 0 | `1.0` | C++ | `LICENSE` 已核验 | [LICENSE](https://github.com/Banezzz/LocalScribe/blob/main/LICENSE) | Private, on-device multilingual dictation with optional self-hosted text editing. macOS, Windows, iOS and And… |
+| 15 | [ExplodingRDX/dsh-selection-assistant](https://github.com/ExplodingRDX/dsh-selection-assistant) | 0 | `1.1` | C# | `LICENSE` 已核验 | [LICENSE](https://github.com/ExplodingRDX/dsh-selection-assistant/blob/main/LICENSE) | 划词助手（Selection Assistant）插件 for DeepSeek Harness：在任意 Windows 应用选中文字后弹出悬浮工具栏，调用 DSH 模型做翻译/解释/总结/优化，或搜索/复制/引用到当… |
+| 16 | [zoiyrxif/tcad-mesh-auditor](https://github.com/zoiyrxif/tcad-mesh-auditor) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/zoiyrxif/tcad-mesh-auditor/blob/main/LICENSE) | Open-source 2D triangular mesh quality auditor, interactive HTML5 risk inspector, and ViennaPS refinement adv… |
+| 17 | [zoiyrxif/tcad-flow2d](https://github.com/zoiyrxif/tcad-flow2d) | 0 | `1.0` | Python | `LICENSE` 已核验 | [LICENSE](https://github.com/zoiyrxif/tcad-flow2d/blob/main/LICENSE) | Open-source 2D process-flow Boolean geometry engine and ViennaPS 2D exporter. |
+| 18 | [ExplodingRDX/codex-model-selector](https://github.com/ExplodingRDX/codex-model-selector) | 0 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/ExplodingRDX/codex-model-selector/blob/main/LICENSE) | Codex 模型选择器：像 DSH 一样自由接入第三方模型 API（GUI + CLI，仅 Responses 协议直连） |
+| 19 | [bakaz/paseo-cockpit-auth-reloader](https://github.com/bakaz/paseo-cockpit-auth-reloader) | 0 | `1.1` | TypeScript | `LICENSE` 已核验 | [LICENSE](https://github.com/bakaz/paseo-cockpit-auth-reloader/blob/main/LICENSE) | Reload open Codex and Antigravity sessions in Paseo when Cockpit changes accounts. |
+| 20 | [ExplodingRDX/dsh-advisor](https://github.com/ExplodingRDX/dsh-advisor) | 0 | `1.1` | JavaScript | `LICENSE` 已核验 | [LICENSE](https://github.com/ExplodingRDX/dsh-advisor/blob/main/LICENSE) | 顾问（Advisor）插件 for DeepSeek Harness：主模型按需把完整对话交给另一个模型审阅。兼容 DSH 0.4.0-rc.1，移植自 MiniMax Code；不做定期审阅。 |
 
 ---
 
@@ -177,18 +178,18 @@
 
 | 语言 | 仓库数 | 占比 |
 | :--- | ---: | ---: |
-| Python | 2,931 | 27.3% |
-| JavaScript | 1,578 | 14.7% |
-| TypeScript | 1,232 | 11.5% |
-| Rust | 808 | 7.5% |
-| HTML | 460 | 4.3% |
-| Go | 451 | 4.2% |
-| C++ | 379 | 3.5% |
-| C# | 333 | 3.1% |
-| Java | 271 | 2.5% |
-| Swift | 260 | 2.4% |
-| Kotlin | 250 | 2.3% |
-| Shell | 194 | 1.8% |
+| Python | 2,980 | 27.0% |
+| JavaScript | 1,627 | 14.7% |
+| TypeScript | 1,264 | 11.4% |
+| Rust | 829 | 7.5% |
+| Go | 484 | 4.4% |
+| HTML | 481 | 4.4% |
+| C++ | 388 | 3.5% |
+| C# | 362 | 3.3% |
+| Java | 277 | 2.5% |
+| Swift | 261 | 2.4% |
+| Kotlin | 260 | 2.4% |
+| Shell | 198 | 1.8% |
 
 ---
 
