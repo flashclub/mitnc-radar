@@ -2,10 +2,10 @@
   <rect width="1200" height="460" fill="#0b0d12"/>
   <rect x="16" y="16" width="1168" height="428" rx="20" fill="none" stroke="#2c3448" stroke-width="1.5"/>
   <text x="40" y="52" fill="#f1f5f9" font-size="22" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar · Verified Adopters Trend (UTC)</text>
-  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2026-12-31 06:45 UTC · EVERY 6H</text>
+  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2026-12-31 20:01 UTC · EVERY 6H</text>
   <rect x="40" y="78" width="1120" height="318" rx="16" fill="#121620" stroke="#343c52" stroke-width="1.5"/>
   <text x="68" y="112" fill="#94a3b8" font-size="12" font-weight="700" font-family="ui-monospace, monospace">VERIFIED ADOPTERS (MITNC 1.0 + 1.1)</text>
-  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">11,041</text>
+  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">11,279</text>
   <line x1="114" y1="348.0" x2="1116" y2="348.0" stroke="#2a3144" stroke-width="1"/>
   <text x="102" y="352.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">2.0k</text>
   <line x1="114" y1="307.0" x2="1116" y2="307.0" stroke="#2a3144" stroke-width="1"/>
@@ -27,7 +27,7 @@
   <line x1="706.1" y1="286.4" x2="797.2" y2="241.4" stroke="#3ddc97" stroke-width="3"/>
   <line x1="797.2" y1="241.4" x2="888.3" y2="238.4" stroke="#3ddc97" stroke-width="3"/>
   <line x1="888.3" y1="238.4" x2="979.4" y2="230.4" stroke="#3ddc97" stroke-width="3"/>
-  <line x1="979.4" y1="230.4" x2="1070.5" y2="226.3" stroke="#3ddc97" stroke-width="3"/>
+  <line x1="979.4" y1="230.4" x2="1070.5" y2="223.1" stroke="#3ddc97" stroke-width="3"/>
   <circle cx="159.5" cy="319.5" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-21: 4,084</title></circle>
   <circle cx="250.6" cy="307.4" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-22: 4,973</title></circle>
   <circle cx="341.7" cy="301.1" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-23: 5,433</title></circle>
@@ -38,8 +38,8 @@
   <circle cx="797.2" cy="241.4" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-28: 9,803</title></circle>
   <circle cx="888.3" cy="238.4" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-29: 10,022</title></circle>
   <circle cx="979.4" cy="230.4" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-30: 10,604</title></circle>
-  <circle cx="1070.5" cy="226.3" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-31: 10,903</title></circle>
-  <polygon points="159.5,348.0 159.5,319.0 250.6,306.7 341.7,300.4 432.8,295.7 523.9,291.8 615.0,287.9 706.1,284.2 797.2,239.7 888.3,236.6 979.4,228.5 1070.5,224.4 1070.5,348.0" fill="#ff5c5c" fill-opacity="0.14"/>
+  <circle cx="1070.5" cy="223.1" r="4.6" fill="#3ddc97" stroke="#121620" stroke-width="1.8"><title>2026-12-31: 11,138</title></circle>
+  <polygon points="159.5,348.0 159.5,319.0 250.6,306.7 341.7,300.4 432.8,295.7 523.9,291.8 615.0,287.9 706.1,284.2 797.2,239.7 888.3,236.6 979.4,228.5 1070.5,221.2 1070.5,348.0" fill="#ff5c5c" fill-opacity="0.14"/>
   <line x1="159.5" y1="319.0" x2="250.6" y2="306.7" stroke="#ff5c5c" stroke-width="3"/>
   <line x1="250.6" y1="306.7" x2="341.7" y2="300.4" stroke="#ff5c5c" stroke-width="3"/>
   <line x1="341.7" y1="300.4" x2="432.8" y2="295.7" stroke="#ff5c5c" stroke-width="3"/>
@@ -49,7 +49,7 @@
   <line x1="706.1" y1="284.2" x2="797.2" y2="239.7" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8,6"/>
   <line x1="797.2" y1="239.7" x2="888.3" y2="236.6" stroke="#ff5c5c" stroke-width="3"/>
   <line x1="888.3" y1="236.6" x2="979.4" y2="228.5" stroke="#ff5c5c" stroke-width="3"/>
-  <line x1="979.4" y1="228.5" x2="1070.5" y2="224.4" stroke="#ff5c5c" stroke-width="3"/>
+  <line x1="979.4" y1="228.5" x2="1070.5" y2="221.2" stroke="#ff5c5c" stroke-width="3"/>
   <circle cx="159.5" cy="319.0" r="4.6" fill="#ff5c5c" stroke="#121620" stroke-width="1.8"><title>2026-12-21: 4,121</title></circle>
   <text x="159.5" y="306.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">4,121</text>
   <circle cx="250.6" cy="306.7" r="4.6" fill="#ff5c5c" stroke="#121620" stroke-width="1.8"><title>2026-12-22: 5,022</title></circle>
@@ -70,8 +70,8 @@
   <text x="888.3" y="223.6" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">10,149</text>
   <circle cx="979.4" cy="228.5" r="4.6" fill="#ff5c5c" stroke="#121620" stroke-width="1.8"><title>2026-12-30: 10,742</title></circle>
   <text x="979.4" y="215.5" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">10,742</text>
-  <circle cx="1070.5" cy="224.4" r="4.6" fill="#ff5c5c" stroke="#121620" stroke-width="1.8"><title>2026-12-31: 11,041</title></circle>
-  <text x="1070.5" y="211.4" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">11,041</text>
+  <circle cx="1070.5" cy="221.2" r="4.6" fill="#ff5c5c" stroke="#121620" stroke-width="1.8"><title>2026-12-31: 11,279</title></circle>
+  <text x="1070.5" y="208.2" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">11,279</text>
   <line x1="775.2" y1="220.9" x2="751.6" y2="261.9" stroke="#fbbf24" stroke-width="1.5"/>
   <rect x="551.2" y="205.9" width="224" height="30" rx="8" fill="#2a1e0c" stroke="#fbbf24" stroke-width="1.4"/>
   <text x="663.2" y="224.9" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="700" font-family="system-ui, sans-serif">Backfill: +v1.1 &amp; sharded scan</text>
@@ -86,6 +86,6 @@
   <text x="888.3" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-29</text>
   <text x="979.4" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-30</text>
   <text x="1070.5" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-31</text>
-  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">*12-28 dashed jump = scope expansion (+v1.1 &amp; sharded Code Search backfill)  ·  v1.0: 8,882  ·  v1.1: 2,159</text>
+  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">*12-28 dashed jump = scope expansion (+v1.1 &amp; sharded Code Search backfill)  ·  v1.0: 8,962  ·  v1.1: 2,317</text>
   <text x="1160" y="428" text-anchor="end" fill="#68748c" font-size="12" font-family="ui-monospace, monospace">data/history.json</text>
 </svg>
