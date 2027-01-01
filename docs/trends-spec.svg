@@ -2,10 +2,10 @@
   <rect width="1200" height="460" fill="#0b0d12"/>
   <rect x="16" y="16" width="1168" height="428" rx="20" fill="none" stroke="#2c3448" stroke-width="1.5"/>
   <text x="40" y="52" fill="#f1f5f9" font-size="22" font-weight="800" font-family="system-ui, sans-serif">MITNC Radar · Canonical Spec Stars (the-shop/mitnc)</text>
-  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2027-01-01 07:12 UTC · EVERY 6H</text>
+  <text x="1160" y="52" text-anchor="end" fill="#94a3b8" font-size="12" font-family="ui-monospace, monospace">UPDATED 2027-01-01 20:01 UTC · EVERY 6H</text>
   <rect x="40" y="78" width="1120" height="318" rx="16" fill="#121620" stroke="#343c52" stroke-width="1.5"/>
   <text x="68" y="112" fill="#94a3b8" font-size="12" font-weight="700" font-family="ui-monospace, monospace">CANONICAL SPEC STARS (the-shop/mitnc)</text>
-  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">26,700</text>
+  <text x="68" y="150" fill="#f1f5f9" font-size="30" font-weight="800" font-family="system-ui, sans-serif">26,782</text>
   <line x1="114" y1="348.0" x2="1116" y2="348.0" stroke="#2a3144" stroke-width="1"/>
   <text x="102" y="352.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">17.0k</text>
   <line x1="114" y1="307.0" x2="1116" y2="307.0" stroke="#2a3144" stroke-width="1"/>
@@ -16,7 +16,7 @@
   <text x="102" y="229.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">26.0k</text>
   <line x1="114" y1="184.0" x2="1116" y2="184.0" stroke="#2a3144" stroke-width="1"/>
   <text x="102" y="188.0" text-anchor="end" fill="#78849c" font-size="11" font-family="ui-monospace, monospace">29.0k</text>
-  <polygon points="155.8,348.0 155.8,322.0 239.2,283.6 322.8,261.4 406.2,252.0 489.8,243.5 573.2,237.2 656.8,232.5 740.2,227.6 823.8,226.1 907.2,220.9 990.8,216.3 1074.2,215.4 1074.2,348.0" fill="#fbbf24" fill-opacity="0.14"/>
+  <polygon points="155.8,348.0 155.8,322.0 239.2,283.6 322.8,261.4 406.2,252.0 489.8,243.5 573.2,237.2 656.8,232.5 740.2,227.6 823.8,226.1 907.2,220.9 990.8,216.3 1074.2,214.3 1074.2,348.0" fill="#fbbf24" fill-opacity="0.14"/>
   <line x1="155.8" y1="322.0" x2="239.2" y2="283.6" stroke="#fbbf24" stroke-width="3"/>
   <line x1="239.2" y1="283.6" x2="322.8" y2="261.4" stroke="#fbbf24" stroke-width="3"/>
   <line x1="322.8" y1="261.4" x2="406.2" y2="252.0" stroke="#fbbf24" stroke-width="3"/>
@@ -27,7 +27,7 @@
   <line x1="740.2" y1="227.6" x2="823.8" y2="226.1" stroke="#fbbf24" stroke-width="3"/>
   <line x1="823.8" y1="226.1" x2="907.2" y2="220.9" stroke="#fbbf24" stroke-width="3"/>
   <line x1="907.2" y1="220.9" x2="990.8" y2="216.3" stroke="#fbbf24" stroke-width="3"/>
-  <line x1="990.8" y1="216.3" x2="1074.2" y2="215.4" stroke="#fbbf24" stroke-width="3"/>
+  <line x1="990.8" y1="216.3" x2="1074.2" y2="214.3" stroke="#fbbf24" stroke-width="3"/>
   <circle cx="155.8" cy="322.0" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-21: 18,900</title></circle>
   <text x="155.8" y="309.0" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">18,900</text>
   <circle cx="239.2" cy="283.6" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-22: 21,713</title></circle>
@@ -50,8 +50,8 @@
   <text x="907.2" y="207.9" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,303</text>
   <circle cx="990.8" cy="216.3" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2026-12-31: 26,640</title></circle>
   <text x="990.8" y="203.3" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,640</text>
-  <circle cx="1074.2" cy="215.4" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2027-01-01: 26,700</title></circle>
-  <text x="1074.2" y="202.4" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,700</text>
+  <circle cx="1074.2" cy="214.3" r="4.6" fill="#fbbf24" stroke="#121620" stroke-width="1.8"><title>2027-01-01: 26,782</title></circle>
+  <text x="1074.2" y="201.3" text-anchor="middle" fill="#f1f5f9" font-size="12" font-weight="700" font-family="system-ui, sans-serif">26,782</text>
   <text x="155.8" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-21</text>
   <text x="239.2" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-22</text>
   <text x="322.8" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-23</text>
@@ -64,6 +64,6 @@
   <text x="907.2" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-30</text>
   <text x="990.8" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">12-31</text>
   <text x="1074.2" y="372" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-family="ui-monospace, monospace">01-01</text>
-  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">Days tracked: 12  ·  Combined verified adopter stars: 339,204</text>
+  <text x="40" y="428" fill="#8a96ae" font-size="12" font-family="ui-monospace, monospace">Days tracked: 12  ·  Combined verified adopter stars: 342,095</text>
   <text x="1160" y="428" text-anchor="end" fill="#68748c" font-size="12" font-family="ui-monospace, monospace">data/history.json</text>
 </svg>
